@@ -1,0 +1,20 @@
+hand_landmarker.task
+
+MediaPipe Hand Landmarker, float16, version 1
+Copyright Google LLC. Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+The full license text ships with the site as licenses/mediapipe-LICENSE.txt.
+
+The file is included unchanged, as downloaded from Google:
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+SHA-256: fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+Size: 7,819,105 bytes
+
+Model card:
+https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20(Lite_Full)%20with%20Fairness%20Oct%202021.pdf
+
+Paper:
+Fan Zhang, Valentin Bazarevsky, Andrey Vakunov, Andrei Tkachenka, George Sung,
+Chuo-Ling Chang, Matthias Grundmann. "MediaPipe Hands: On-device Real-time Hand
+Tracking." CVPR Workshop on Computer Vision for Augmented and Virtual Reality,
+2020. https://arxiv.org/abs/2006.10214

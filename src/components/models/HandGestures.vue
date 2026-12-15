@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, useTemplateRef } from 'vue';
+import FingerTable from './FingerTable.vue';
 import HandShape from './HandShape.vue';
 import {
   BONES, curlToward, handPoints, lerpState, NAMES, POSES, reachThumb, readHand, TIPS, type HandState, type P,
@@ -117,30 +118,7 @@ onUnmounted(() => cancelAnimationFrame(anim));
             {{ read.count }} {{ read.count === 1 ? 'finger' : 'fingers' }} up
           </span>
         </p>
-        <table class="well w-full border-collapse overflow-hidden text-sm">
-          <caption class="mb-2 text-left font-semibold">Is the tip farther away than the middle joint?</caption>
-          <thead class="text-ink-soft">
-            <tr class="border-b border-line bg-surface">
-              <th scope="col" class="py-2 pl-3 text-left font-medium">Finger</th>
-              <th scope="col" class="py-2 text-right font-medium">Tip</th>
-              <th scope="col" class="py-2 text-right font-medium">Joint</th>
-              <th scope="col" class="py-1.5"><span class="sr-only">Result</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(f, n) in read.fingers" :key="f.name" class="border-b border-line last:border-0">
-              <th scope="row" class="py-2 pl-3 text-left font-semibold">
-                <span class="flex items-center gap-2"><i class="size-3 rounded-full" :style="{ background: FINGER_COLOR[n] }"></i>{{ f.name }}</span>
-              </th>
-              <td class="py-2 text-right font-mono" :class="f.up ? 'text-ink' : 'text-ink-soft'">{{ two(f.tipD) }}</td>
-              <td class="py-2 text-right font-mono text-ink-soft">{{ two(f.jointD) }}</td>
-              <td class="py-2 pr-3 pl-3 text-right">
-                <span class="inline-block w-14 rounded-md px-1.5 py-0.5 text-center text-xs font-semibold"
-                  :class="f.up ? 'bg-good text-white' : 'bg-surface-2 text-ink-soft'">{{ f.up ? 'up' : 'down' }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <FingerTable :read="read" />
         <p class="text-sm text-ink-soft">
           Distances are in palm lengths from the wrist. The thumb bends sideways, so it is measured from the pinky knuckle,
           using its end joint.

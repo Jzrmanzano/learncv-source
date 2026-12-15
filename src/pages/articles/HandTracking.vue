@@ -57,6 +57,6 @@ const checks: Check[] = [
 
   <QuickCheck :items="checks" />
 
-  <NextLink :href="link('lab')" label="Back to" title="The Lab"
-    summary="Try the same ideas on your own camera: pixels, thresholds, kernels and edges." />
+  <NextLink :href="link('lab', 'hands')" label="Try it in" title="The Lab"
+    summary="Run the real hand model on your own camera and watch these finger rules read your hand." />
 </template>

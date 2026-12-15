@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue';
 import { at, drawSample, H, W, type RGB } from '../image';
-import type { Lesson } from '../lessons';
+import type { PixelLesson } from '../lessons';
 
 const props = defineProps<{
-  lesson: Lesson;
+  lesson: PixelLesson;
   params: Record<string, number>;
   kernel: number[];
   stream: MediaStream | null;
