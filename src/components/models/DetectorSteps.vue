@@ -1,24 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { CLASS_COLOR, INK, iou, tagInk, textWidth, two, type Box } from './shared';
+import RoomScene from './RoomScene.vue';
+import { CANDIDATES, SCENE_LABEL, type Candidate } from './scene';
+import { CLASS_COLOR, INK, iou, tagInk, textWidth, two } from './shared';
 import Stepper from './Stepper.vue';
-
-interface Candidate extends Box { id: number; label: string; score: number }
-
-// What the prediction head proposed for the scene. A real model makes thousands; these ten
-// include the usual trouble: repeated boxes, a box on part of a person, and a false alarm.
-const CANDIDATES: Candidate[] = [
-  { id: 1, label: 'person', score: 0.94, x: 80, y: 64, w: 80, h: 240 },
-  { id: 2, label: 'person', score: 0.81, x: 72, y: 76, w: 92, h: 222 },
-  { id: 3, label: 'person', score: 0.46, x: 92, y: 60, w: 62, h: 120 },
-  { id: 4, label: 'chair', score: 0.78, x: 356, y: 146, w: 68, h: 156 },
-  { id: 5, label: 'chair', score: 0.55, x: 348, y: 160, w: 82, h: 140 },
-  { id: 6, label: 'cup', score: 0.71, x: 216, y: 170, w: 38, h: 30 },
-  { id: 7, label: 'cup', score: 0.34, x: 208, y: 160, w: 56, h: 46 },
-  { id: 8, label: 'bottle', score: 0.66, x: 266, y: 126, w: 28, h: 74 },
-  { id: 9, label: 'bottle', score: 0.27, x: 258, y: 112, w: 44, h: 96 },
-  { id: 10, label: 'tv', score: 0.23, x: 300, y: 40, w: 92, h: 66 },
-];
 const CELL = 80; // the scene is 480 x 320, so the grid is 6 x 4
 const STEPS = ['Every cell guesses', 'Drop the weak ones', 'Remove duplicates'];
 
@@ -124,45 +109,8 @@ function frameStyle(c: Candidate) {
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div class="relative">
         <svg viewBox="0 0 480 320" class="block h-auto w-full rounded-xl ring-1 ring-line" role="group"
-          :aria-label="`A room with a person, a table with a cup and a bottle, a chair and a framed picture. ${boxCount} boxes shown.`">
-          <g aria-hidden="true">
-            <rect width="480" height="252" fill="#e9e5df" />
-            <rect y="252" width="480" height="68" fill="#cbb9a3" />
-            <rect y="248" width="480" height="5" fill="#d9d2c7" />
-            <!-- window light on the wall -->
-            <path d="M20 0 L120 0 L60 252 L-40 252 Z" fill="#ffffff" opacity="0.45" />
-            <!-- picture frame, the false alarm -->
-            <rect x="304" y="44" width="84" height="58" fill="#3a3d44" />
-            <rect x="310" y="50" width="72" height="46" fill="#a9c4dd" />
-            <path d="M310 96 L332 70 L346 84 L360 64 L382 96 Z" fill="#6f8fb0" />
-            <circle cx="368" cy="60" r="5" fill="#f7d774" />
-            <!-- table with a cup and a bottle -->
-            <rect x="188" y="206" width="8" height="96" fill="#7b5a43" />
-            <rect x="316" y="206" width="8" height="96" fill="#7b5a43" />
-            <rect x="180" y="198" width="152" height="10" rx="2" fill="#94704f" />
-            <path d="M246 180 q11 1 0 13" fill="none" stroke="#9aa3ad" stroke-width="3" />
-            <rect x="220" y="174" width="26" height="24" rx="3" fill="#ffffff" stroke="#9aa3ad" stroke-width="1.5" />
-            <rect x="274" y="128" width="12" height="6" rx="1" fill="#1d4f42" />
-            <rect x="275" y="133" width="10" height="20" fill="#2f8a70" />
-            <rect x="270" y="150" width="20" height="48" rx="5" fill="#2f8a70" />
-            <rect x="273" y="160" width="4" height="30" rx="2" fill="#ffffff" opacity="0.25" />
-            <!-- chair -->
-            <rect x="412" y="148" width="9" height="154" rx="2" fill="#7b5a43" />
-            <rect x="358" y="232" width="63" height="10" rx="2" fill="#94704f" />
-            <rect x="361" y="242" width="8" height="60" fill="#7b5a43" />
-            <rect x="404" y="160" width="10" height="56" rx="2" fill="#94704f" />
-            <!-- person -->
-            <path d="M91 207 L149 207 L146 298 L125 298 L120 238 L115 298 L94 298 Z" fill="#2a3145" />
-            <ellipse cx="104" cy="300" rx="12" ry="5" fill="#151a26" />
-            <ellipse cx="136" cy="300" rx="12" ry="5" fill="#151a26" />
-            <path d="M93 128 L84 198 M147 128 L157 196" stroke="#3f8f9c" stroke-width="14" stroke-linecap="round" />
-            <circle cx="84" cy="202" r="7" fill="#c99a7c" />
-            <circle cx="157" cy="200" r="7" fill="#c99a7c" />
-            <path d="M92 126 Q120 116 148 126 L152 210 L88 210 Z" fill="#4aa3b0" />
-            <rect x="113" y="106" width="14" height="14" fill="#c99a7c" />
-            <circle cx="120" cy="90" r="22" fill="#c99a7c" />
-            <path d="M98 88 Q100 64 122 66 Q144 68 142 88 Q132 76 112 80 Z" fill="#2a211f" />
-          </g>
+          :aria-label="`${SCENE_LABEL} ${boxCount} boxes shown.`">
+          <RoomScene aria-hidden="true" />
 
           <g v-if="step === 0" aria-hidden="true">
             <rect v-if="activeCell" :x="activeCell.col * CELL" :y="activeCell.row * CELL" :width="CELL" :height="CELL"
@@ -199,7 +147,7 @@ function frameStyle(c: Candidate) {
         <template v-if="step === 0">
           <p>
             The prediction head reads each cell of a 6 × 4 grid and proposes boxes there, each with a label and a score.
-            A real detector reads several grids, the finest about 52 × 52 cells, and proposes around 10,000 boxes.
+            A real detector such as YOLOv8 reads three grids at 640 × 640, the finest 80 × 80 cells, and proposes 8,400 boxes.
           </p>
           <p class="well min-h-14 p-3" aria-live="polite">
             <template v-if="activeCandidate">

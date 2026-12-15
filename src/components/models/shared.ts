@@ -7,7 +7,7 @@ export const ACCENT = '#0e7c70';
 
 /** One color per detector category, like the overlay a real detector draws on a camera frame */
 export const CLASS_COLOR: Record<string, string> = {
-  person: '#d92d4a', chair: '#2f5bd3', cup: '#f2a516', bottle: '#18794e', tv: '#7a3fd1',
+  person: '#d92d4a', chair: '#2f5bd3', cup: '#f2a516', bottle: '#18794e', tv: '#7a3fd1', 'dining table': '#0e7490',
 };
 /** Amber is light, so its tag needs dark text; the others take white */
 export const tagInk = (label: string) => (label === 'cup' ? INK : '#ffffff');

@@ -55,8 +55,13 @@ const checks: Check[] = [
     pointing from a peace sign.
   </p>
 
+  <p>
+    You can run the real model on your own camera in <a :href="link('lab', 'hands')">Lab lesson 6</a>, with these
+    finger rules reading your hand.
+  </p>
+
   <QuickCheck :items="checks" />
 
-  <NextLink :href="link('lab', 'hands')" label="Try it in" title="The Lab"
-    summary="Run the real hand model on your own camera and watch these finger rules read your hand." />
+  <NextLink :href="link('models', 'model-families')" label="Next" title="Model families"
+    summary="How CNN, ResNet, YOLO, U-Net and the rest are related, and how each one runs." />
 </template>
