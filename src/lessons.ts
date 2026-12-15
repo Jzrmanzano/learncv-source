@@ -1,0 +1,99 @@
+import { at, clamp, convolve, gray, near, type RGB } from './image';
+
+export interface Lesson {
+  name: string;
+  title: string;
+  text: string;
+  try: string;
+  /** key: [label, min, max, start value] */
+  sliders?: Record<string, [string, number, number, number]>;
+  kernel?: boolean;
+  pixel(d: Uint8ClampedArray, x: number, y: number, p: Record<string, number>, k: number[]): RGB;
+  explain(d: Uint8ClampedArray, x: number, y: number, p: Record<string, number>, out: RGB, k: number[]): string;
+}
+
+const SOBEL_X = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
+const SOBEL_Y = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+const fmt = (n: number) => String(Math.round(n)).padStart(4);
+const grid = (fn: (i: number, j: number) => string) => [-1, 0, 1].map(j => [-1, 0, 1].map(i => fn(i, j)).join(' ')).join('\n');
+
+
+export const KERNELS: Record<string, number[]> = {
+  'Do nothing': [0, 0, 0, 0, 1, 0, 0, 0, 0],
+  'Blur': [1, 1, 1, 1, 1, 1, 1, 1, 1].map(v => v / 9),
+  'Sharpen': [0, -1, 0, -1, 5, -1, 0, -1, 0],
+  'Outline': [-1, -1, -1, -1, 8, -1, -1, -1, -1],
+  'Emboss': [-2, -1, 0, -1, 1, 1, 0, 1, 2],
+};
+
+export const LESSONS: Lesson[] = [
+  {
+    name: 'Pixels',
+    title: '1. A picture is a grid of numbers',
+    text: 'A computer sees no shapes or faces, only a grid of pixels. Each pixel holds three numbers from 0 to 255: red, green and blue.',
+    try: 'Make the blocks large. At what size can you no longer tell what the picture shows?',
+    sliders: { size: ['Block size', 1, 32, 8] },
+    pixel: (d, x, y, p) => {
+      const i = near(x - x % p.size + (p.size >> 1), y - y % p.size + (p.size >> 1));
+      return [d[i], d[i + 1], d[i + 2]];
+    },
+    explain: (_d, x, y, _p, o) => `pixel (${x}, ${y})\nred ${o[0]}   green ${o[1]}   blue ${o[2]}`,
+  },
+  {
+    name: 'Grayscale',
+    title: '2. From color to grayscale',
+    text: 'Many methods only need brightness, so three numbers become one. Green counts most because our eyes are most sensitive to it.',
+    try: 'Set red and blue to 0. Then try green alone at 0. Which change hurts the picture more?',
+    sliders: { r: ['Red weight %', 0, 100, 30], g: ['Green weight %', 0, 100, 59], b: ['Blue weight %', 0, 100, 11] },
+    pixel: (d, x, y, p) => {
+      const i = at(x, y), total = p.r + p.g + p.b || 1;
+      const v = clamp((d[i] * p.r + d[i + 1] * p.g + d[i + 2] * p.b) / total);
+      return [v, v, v];
+    },
+    explain: (d, x, y, p, o) => {
+      const i = at(x, y);
+      return `(${d[i]} x ${p.r} + ${d[i + 1]} x ${p.g} + ${d[i + 2]} x ${p.b}) / ${p.r + p.g + p.b || 1} = ${o[0]}`;
+    },
+  },
+  {
+    name: 'Threshold',
+    title: '3. Threshold: making a decision',
+    text: 'If a pixel is brighter than the threshold it becomes white, otherwise black. This is the simplest way to separate an object from its background.',
+    try: 'Find the value that best separates the dark shapes from the paper.',
+    sliders: { t: ['Threshold', 0, 255, 128] },
+    pixel: (d, x, y, p) => { const v = gray(d, at(x, y)) > p.t ? 255 : 0; return [v, v, v]; },
+    explain: (d, x, y, p, o) => {
+      const g = Math.round(gray(d, at(x, y)));
+      return `brightness ${g} ${o[0] ? '>' : '<='} ${p.t}  ->  ${o[0] ? 'white' : 'black'}`;
+    },
+  },
+  {
+    name: 'Convolution',
+    title: '4. Convolution: looking at neighbors',
+    text: 'A kernel is a small grid of weights. Slide it over every pixel, multiply each neighbor by its weight, and add the results. Neural networks for images are built from this same step.',
+    try: 'Pick Blur, then Sharpen. Then type your own nine numbers.',
+    kernel: true,
+    pixel: (d, x, y, _p, k) => [0, 1, 2].map(c => clamp(convolve(d, x, y, k, c))) as RGB,
+    explain: (d, x, y, _p, o, k) =>
+      `red channel around (${x}, ${y}):\n${grid((i, j) => fmt(d[near(x + i, y + j)]))}\n\n` +
+      `kernel:\n${grid((i, j) => String(+k[(j + 1) * 3 + i + 1].toFixed(2)).padStart(5))}\n\n` +
+      `weighted sum = ${convolve(d, x, y, k, 0).toFixed(1)}  ->  output red ${o[0]}`,
+  },
+  {
+    name: 'Edges',
+    title: '5. Finding edges',
+    text: 'An edge is where brightness changes quickly. The Sobel method uses two kernels, one for left to right change and one for top to bottom change, then combines them.',
+    try: 'Raise the minimum strength until only the important outlines remain.',
+    sliders: { min: ['Minimum edge strength', 0, 255, 40] },
+    pixel: (d, x, y, p) => {
+      const s = clamp(Math.hypot(convolve(d, x, y, SOBEL_X), convolve(d, x, y, SOBEL_Y)));
+      const v = s >= p.min ? s : 0;
+      return [v, v, v];
+    },
+    explain: (d, x, y, _p, o) => {
+      const gx = convolve(d, x, y, SOBEL_X), gy = convolve(d, x, y, SOBEL_Y);
+      return `left-right change gx = ${Math.round(gx)}\ntop-bottom change gy = ${Math.round(gy)}\n` +
+        `strength = sqrt(gx*gx + gy*gy) = ${Math.round(Math.hypot(gx, gy))}  ->  output ${o[0]}`;
+    },
+  },
+];

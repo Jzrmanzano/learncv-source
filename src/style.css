@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+/* LearnCV. The interface stays neutral, like the notebooks and dashboards ML work happens in,
+   so that color belongs to data: heatmaps, feature maps and detector boxes.
+   Mona Sans, a variable face with a width axis, sets titles wide and body text at normal width;
+   Geist Mono sets numbers, tensor shapes and readouts. */
+@theme {
+  --font-sans: 'Mona Sans Variable', system-ui, 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --color-ink: #0f1729;
+  --color-ink-soft: #566173;
+  --color-paper: #ffffff;
+  --color-surface: #f4f6f9;
+  --color-surface-2: #e9edf2;
+  --color-line: #dce1e9;
+  --color-accent: #0e7c70; /* teal from the viridis scale, dark enough for text and white text on it */
+  --color-accent-soft: #d9f0ec;
+  --color-good: #16794a;
+  --color-bad: #b42318;
+
+  /* matplotlib's viridis, the default colormap for heatmaps */
+  --viridis: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725);
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); }
+  body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.7; font-feature-settings: 'ss01'; }
+  h1, h2, h3 { font-stretch: 112%; text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  ::selection { background: var(--color-accent-soft); }
+  input[type=range] { accent-color: var(--color-accent); }
+  button { cursor: pointer; }
+}
+
+@layer components {
+  /* Graph paper behind page titles, the axes every plot sits on */
+  .plot-paper {
+    background:
+      linear-gradient(var(--color-paper) 0 0) bottom / 100% 1px no-repeat,
+      linear-gradient(90deg, rgb(15 23 41 / 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(rgb(15 23 41 / 0.045) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--color-surface);
+  }
+  .colorbar { background: var(--viridis); }
+
+  /* A figure you can touch */
+  .fig { @apply my-10 grid gap-5 rounded-2xl border border-line bg-surface p-4 text-[0.95rem] leading-relaxed sm:p-6; }
+  .fig canvas { @apply block h-auto w-full [image-rendering:pixelated]; }
+  .fig svg text { font-family: var(--font-sans); }
+  /* The area that holds the picture or diagram, like the plot area of a chart */
+  .well { @apply rounded-xl bg-white ring-1 ring-line; }
+  .readout { @apply font-mono font-medium tracking-tight tabular-nums; }
+
+  .try { @apply col-span-full border-t border-line pt-4 text-sm text-ink-soft; }
+  .try strong { @apply font-semibold text-ink; }
+
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3.5 py-1.5 text-sm font-semibold text-ink shadow-xs transition-colors;
+    @apply hover:border-ink-soft disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-line;
+  }
+  .btn[aria-pressed="true"] { @apply border-ink bg-ink text-white; }
+  .btn-primary { @apply border-ink bg-ink text-white hover:border-accent hover:bg-accent disabled:hover:border-ink disabled:hover:bg-ink; }
+
+  .tag text { font-size: 11px; font-weight: 650; }
+  .tag { pointer-events: none; }
+
+  .hand-shape line, .hand-shape polygon { stroke-linecap: round; stroke-linejoin: round; }
+  .hand-shape .skin { fill: var(--skin, #e6eaf0); stroke: var(--skin, #e6eaf0); }
+  .hand-shape .edge { fill: var(--skin-edge, #c4ccd8); stroke: var(--skin-edge, #c4ccd8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}

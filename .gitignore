@@ -1,0 +1,18 @@
+node_modules
+dist
+
+# Local settings and secrets
+.env
+.env.*
+*.local
+.claude/settings.local.json
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
