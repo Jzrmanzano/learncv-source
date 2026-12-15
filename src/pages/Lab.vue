@@ -3,6 +3,7 @@ import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue';
 import HandLab from '../components/HandLab.vue';
 import ImageViews from '../components/ImageViews.vue';
 import KernelEditor from '../components/KernelEditor.vue';
+import ObjectLab from '../components/ObjectLab.vue';
 import { isPixelLesson, KERNELS, LESSONS, type Lesson } from '../lessons';
 import { link, route } from '../router';
 
@@ -12,6 +13,7 @@ const startValues = (l: Lesson) =>
 
 const lesson = computed(() => LESSONS.find(l => slug(l) === route.value.id) ?? LESSONS[0]);
 const pixelLesson = computed(() => (isPixelLesson(lesson.value) ? lesson.value : null));
+const modelLesson = computed(() => (isPixelLesson(lesson.value) ? null : lesson.value.model));
 const params = ref(startValues(lesson.value));
 const kernel = ref([...KERNELS['Do nothing']]);
 const stream = shallowRef<MediaStream | null>(null);
@@ -26,6 +28,7 @@ const status = computed(() => {
 const further: Record<string, [string, string, string]> = {
   Convolution: ['Want to know how a network learns these numbers itself?', 'pixels-to-features', 'Read how kernels become features.'],
   Hands: ['Want to see what happens inside the model?', 'hand-tracking', 'Read how hand tracking works.'],
+  Objects: ['Want to step through what a detector does?', 'object-detection', 'Read how object detection works.'],
 };
 
 watch(lesson, l => (params.value = startValues(l)));
@@ -34,7 +37,7 @@ async function toggleCamera() {
   failed.value = false;
   if (stream.value) return stopCamera();
   try {
-    // 640 × 480 gives the hand model enough detail; the pixel lessons scale it down
+    // 640 × 480 gives the models enough detail; the pixel lessons scale it down
     stream.value = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
   } catch {
     failed.value = true;
@@ -112,7 +115,8 @@ async function onKey(e: KeyboardEvent) {
         </p>
       </section>
       <ImageViews v-if="pixelLesson" :lesson="pixelLesson" :params="params" :kernel="kernel" :stream="stream" />
-      <HandLab v-else :params="params" :stream="stream" @camera="toggleCamera" />
+      <HandLab v-else-if="modelLesson === 'hands'" :params="params" :stream="stream" @camera="toggleCamera" />
+      <ObjectLab v-else :params="params" :stream="stream" @camera="toggleCamera" />
     </div>
   </main>
 </template>

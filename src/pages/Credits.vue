@@ -19,7 +19,7 @@ const groups: { title: string; items: Credit[] }[] = [
     items: [
       {
         name: 'MediaPipe Tasks Vision', href: 'https://github.com/google-ai-edge/mediapipe', owner: 'Google',
-        license: 'Apache 2.0', licenseHref: APACHE, use: 'Runs the hand model inside the page.',
+        license: 'Apache 2.0', licenseHref: APACHE, use: 'Runs the hand and object models inside the page.',
       },
       {
         name: 'Vue', href: 'https://vuejs.org', owner: 'Evan You and Vue contributors',
@@ -54,6 +54,44 @@ const groups: { title: string; items: Credit[] }[] = [
   },
 ];
 
+interface ModelCredit {
+  name: string;
+  /** What it does, finished by a link to its Lab lesson */
+  does: string;
+  lesson: [number, string];
+  /** [link text, address, text after the link] */
+  links: [string, string, string][];
+  paper: { authors: string; title: string; venue: string; arxiv: string };
+}
+
+const models: ModelCredit[] = [
+  {
+    name: 'MediaPipe Hand Landmarker', does: 'It finds the hands in a picture and places the 21 points in', lesson: [6, 'hands'],
+    links: [
+      ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker', ''],
+      ['Model card', 'https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20(Lite_Full)%20with%20Fairness%20Oct%202021.pdf', ', with its intended uses, limits and fairness results'],
+      ['Where this copy came from', 'models/NOTICE.txt', ', with its checksum'],
+    ],
+    paper: {
+      authors: 'Fan Zhang, Valentin Bazarevsky, Andrey Vakunov, Andrei Tkachenka, George Sung, Chuo-Ling Chang and Matthias Grundmann.',
+      title: 'MediaPipe Hands: On-device Real-time Hand Tracking.', venue: 'CVPR Workshop on Computer Vision for AR/VR, 2020.', arxiv: '2006.10214',
+    },
+  },
+  {
+    name: 'EfficientDet-Lite0', does: 'Packaged for MediaPipe\'s Object Detector, it finds and names the objects in', lesson: [7, 'objects'],
+    links: [
+      ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/object_detector', ''],
+      ['EfficientDet source code', 'https://github.com/google/automl/tree/master/efficientdet', ', also Apache 2.0'],
+      ['COCO', 'https://cocodataset.org', ', the dataset it learned its 80 labels from (Lin et al., 2014, arXiv:1405.0312)'],
+      ['Where this copy came from', 'models/NOTICE.txt', ', with its checksum'],
+    ],
+    paper: {
+      authors: 'Mingxing Tan, Ruoming Pang and Quoc V. Le.', title: 'EfficientDet: Scalable and Efficient Object Detection.',
+      venue: 'CVPR 2020.', arxiv: '1911.09070',
+    },
+  },
+];
+
 const linkClass = 'font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-4 hover:decoration-accent';
 </script>
 
@@ -70,31 +108,30 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
 
     <div class="mx-auto grid max-w-6xl gap-14 px-5 py-12">
       <section aria-labelledby="model">
-        <h2 id="model" class="text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">Hand tracking model</h2>
-        <div class="mt-5 grid gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+        <h2 id="model" class="text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">Models</h2>
+        <div v-for="m in models" :key="m.name"
+          class="mt-5 grid gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
           <div>
-            <p class="text-2xl font-bold tracking-tight [font-stretch:112%]">MediaPipe Hand Landmarker</p>
+            <p class="text-2xl font-bold tracking-tight [font-stretch:112%]">{{ m.name }}</p>
             <p class="mt-1 text-ink-soft">By Google. Licensed under the
               <a :href="APACHE" :class="linkClass" target="_blank" rel="noopener">Apache License 2.0</a>.</p>
             <p class="mt-4">
-              It finds the hands in a picture and places the 21 points in
-              <a :href="link('lab', 'hands')" :class="linkClass">Lab lesson 6</a>. The model file is included unchanged, as
-              Google publishes it, so it loads from this site instead of Google's servers.
+              {{ m.does }}
+              <a :href="link('lab', m.lesson[1])" :class="linkClass">Lab lesson {{ m.lesson[0] }}</a>. The model file is included
+              unchanged, as Google publishes it, so it loads from this site instead of Google's servers.
             </p>
             <ul class="mt-4 grid gap-1.5">
-              <li><a :class="linkClass" href="https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker" target="_blank" rel="noopener">Google's guide to the model</a></li>
-              <li><a :class="linkClass" href="https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20(Lite_Full)%20with%20Fairness%20Oct%202021.pdf" target="_blank" rel="noopener">Model card</a>, with its intended uses, limits and fairness results</li>
-              <li><a :class="linkClass" href="models/NOTICE.txt" target="_blank">Where this copy came from</a>, with its checksum</li>
+              <li v-for="[text, href, after] in m.links" :key="href">
+                <a :class="linkClass" :href="href" target="_blank" :rel="href.startsWith('http') ? 'noopener' : undefined">{{ text }}</a>{{ after }}
+              </li>
             </ul>
           </div>
           <figure class="well p-5">
             <figcaption class="text-sm font-semibold text-ink-soft">The paper behind it</figcaption>
             <blockquote class="mt-2 text-[0.95rem] leading-relaxed">
-              Fan Zhang, Valentin Bazarevsky, Andrey Vakunov, Andrei Tkachenka, George Sung, Chuo-Ling Chang and
-              Matthias Grundmann. <cite class="font-semibold not-italic">MediaPipe Hands: On-device Real-time Hand Tracking.</cite>
-              CVPR Workshop on Computer Vision for AR/VR, 2020.
+              {{ m.paper.authors }} <cite class="font-semibold not-italic">{{ m.paper.title }}</cite> {{ m.paper.venue }}
             </blockquote>
-            <a class="mt-3 inline-block font-mono text-sm" :class="linkClass" href="https://arxiv.org/abs/2006.10214" target="_blank" rel="noopener">arXiv:2006.10214</a>
+            <a class="mt-3 inline-block font-mono text-sm" :class="linkClass" :href="`https://arxiv.org/abs/${m.paper.arxiv}`" target="_blank" rel="noopener">arXiv:{{ m.paper.arxiv }}</a>
           </figure>
         </div>
       </section>

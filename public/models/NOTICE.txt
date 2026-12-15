@@ -18,3 +18,31 @@ Fan Zhang, Valentin Bazarevsky, Andrey Vakunov, Andrei Tkachenka, George Sung,
 Chuo-Ling Chang, Matthias Grundmann. "MediaPipe Hands: On-device Real-time Hand
 Tracking." CVPR Workshop on Computer Vision for Augmented and Virtual Reality,
 2020. https://arxiv.org/abs/2006.10214
+
+
+efficientdet_lite0.tflite
+
+MediaPipe Object Detector, EfficientDet-Lite0, float16
+Copyright Google LLC. Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+The full license text ships with the site as licenses/mediapipe-LICENSE.txt.
+EfficientDet's source code (github.com/google/automl) is also Apache 2.0.
+
+The file is included unchanged, as downloaded from Google:
+https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/latest/efficientdet_lite0.tflite
+Last modified: 27 April 2023
+SHA-256: 4b59100025bea1235a84c1038879a6cccc9f6c49f5e41144e91e74d99e780993
+Size: 7,254,339 bytes
+The same checksum is published for efficientdet_lite0_float16.tflite at
+https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0
+
+Google's guide to the model:
+https://developers.google.com/edge/mediapipe/solutions/vision/object_detector
+
+Trained on COCO. Paper:
+Tsung-Yi Lin, Michael Maire, Serge Belongie, et al. "Microsoft COCO: Common
+Objects in Context." ECCV 2014. https://arxiv.org/abs/1405.0312
+
+Paper:
+Mingxing Tan, Ruoming Pang, Quoc V. Le. "EfficientDet: Scalable and Efficient
+Object Detection." CVPR 2020. https://arxiv.org/abs/1911.09070

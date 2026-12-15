@@ -45,6 +45,10 @@ const checks: Check[] = [
     and accepts false alarms. A photo app that labels pictures uses a high one, because a wrong label is worse than
     a missing one.
   </p>
+  <p>
+    You can try the trade-off on a real detector, EfficientDet-Lite0, in <a :href="link('lab', 'objects')">Lab lesson 7</a>.
+    It runs on your camera, and the threshold is a slider.
+  </p>
 
   <h2>Overlap decides what is a duplicate</h2>
   <p>

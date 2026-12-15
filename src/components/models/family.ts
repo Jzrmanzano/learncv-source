@@ -153,6 +153,14 @@ export const MODELS: ModelInfo[] = [
     paper: { href: 'https://docs.ultralytics.com/models/yolov8/', label: 'Ultralytics documentation' }, here: [DETECTION_ARTICLE],
   },
   {
+    id: 'efficientdet', name: 'EfficientDet', year: 2019, who: 'Mingxing Tan, Ruoming Pang and Quoc Le, Google', lane: 'Detect', col: 7, row: 3,
+    idea: 'An EfficientNet backbone plus BiFPN, a layer that passes features between maps of five sizes, up and down, several times over. One scaling rule grows the backbone, BiFPN, heads and picture size together, from D0 to D7.',
+    runs: ['Picture, 320 × 320 × 3 (Lite0, the mobile version)', 'EfficientNet-Lite0 backbone', 'BiFPN over grids of 40², 20², 10², 5² and 3²', '19,206 boxes, each with 90 category slots, then non-max suppression'],
+    size: 'Lite0: about 3.2 million weights; D0: about 3.9 million',
+    from: [['efficientnet', 'Its backbone, and the rule for scaling up'], ['ssd', 'One pass that predicts boxes on maps of several sizes, by way of RetinaNet']],
+    paper: arxiv('1911.09070'), here: [DETECTION_ARTICLE, ['Lab lesson 7', link('lab', 'objects')]],
+  },
+  {
     id: 'detr', name: 'DETR', year: 2020, who: 'Nicolas Carion et al., Facebook AI', lane: 'Detect', col: 7, row: 2, attention: true,
     idea: 'DEtection TRansformer: a transformer reads the CNN\'s feature maps and outputs a fixed set of 100 box slots, trained so each object gets exactly one. No grid of guesses and no non-max suppression.',
     runs: ['Picture', 'ResNet-50 backbone', 'Transformer encoder and decoder', '100 slots, each a box with a label or "no object"'],
