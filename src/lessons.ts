@@ -112,7 +112,7 @@ export const LESSONS: Lesson[] = [
     name: 'Hands',
     title: '6. Tracking a hand',
     text: 'No formula this time. A trained model finds your hand and places 21 points on it, the same model the Hand tracking article takes apart. The finger rules from that article then turn the points into a gesture.',
-    try: 'Make a peace sign, then slowly fold your middle finger and watch its row flip to down. Then set Smoothing to 0 and hold still: the points shake. Turn it up and they settle, but trail behind quick moves.',
+    try: 'Make a peace sign, then slowly fold your middle finger and watch its row flip to down. Then set Smoothing to 0 and hold still: the points shake. Turn it up and they settle, yet still keep up when you wave, because smoothing backs off for fast moves.',
     sliders: {
       hands: ['Hands to find', 1, 2, 1],
       score: ['Lowest palm score, %', 10, 90, 50],
