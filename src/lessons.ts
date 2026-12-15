@@ -124,7 +124,7 @@ export const LESSONS: Lesson[] = [
     name: 'Objects',
     title: '7. Finding objects',
     text: 'A second trained model, EfficientDet-Lite0, looks at the whole picture once and returns boxes, each with one of 80 labels and a score. The Object detection article shows the steps inside. Here you set the threshold that decides which boxes count.',
-    try: 'Hold a cup, a phone or a book up to the camera and lower the threshold slowly: dashed boxes turn solid, and some of them sit on nothing at all. Then show it something that is not one of its 80 labels, such as a pen or a key, and see what it calls it.',
+    try: 'Hold a cup, a phone or a book up to the camera and lower the threshold slowly: dashed boxes turn solid, and some of them sit on nothing at all. Then show it something that is not one of its 80 labels, such as earbuds, a tumbler or a pen, and see what it calls it instead.',
     sliders: {
       score: ['Lowest score, %', 5, 95, 50],
       max: ['Most boxes', 1, 20, 10],

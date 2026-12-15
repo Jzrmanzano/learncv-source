@@ -137,7 +137,7 @@ const banner = computed(() => {
   if (kept.value.length) return '';
   if (boxes.value.length) return `Nothing at ${props.params.score}% or more. Lower the threshold to see the weaker guesses.`;
   return stage.source.value === 'camera'
-    ? 'Nothing found. Point the camera at everyday things: a cup, a phone, a chair, a person.'
+    ? 'Nothing found. It only knows the 80 labels listed below: try a cup, a phone, a chair or a person.'
     : 'Nothing found in this photo.';
 });
 
@@ -262,6 +262,13 @@ onMounted(async () => {
         <h3 class="font-bold">The 80 things it can name</h3>
         <p class="mt-2 text-[0.95rem]">
           It was trained on COCO, so these are the only labels it has. Anything else is missed, or called the nearest thing it knows.
+        </p>
+        <p class="mt-3 rounded-xl border border-line bg-white p-3 text-[0.95rem]">
+          <strong class="font-semibold">A high score is not a right answer.</strong>
+          Shown a white travel tumbler, it said <b class="font-mono text-[0.85rem]">toilet 0.81</b>. An AirPods case got
+          <b class="font-mono text-[0.85rem]">toilet 0.72</b>, and the earbuds <b class="font-mono text-[0.85rem]">mouse 0.72</b>.
+          It has no label for any of them, so it picked the closest of its 80. The score says how sure it is among its own
+          labels, not whether the object is one of them.
         </p>
         <ul class="mt-3 flex flex-wrap gap-1" aria-label="Labels the model knows; found ones are marked">
           <li v-for="l in COCO_LABELS" :key="l" class="rounded-md px-1.5 py-0.5 font-mono text-[0.7rem]"
