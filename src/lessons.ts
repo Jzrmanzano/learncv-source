@@ -1,16 +1,28 @@
 import { at, clamp, convolve, gray, near, type RGB } from './image';
 
-export interface Lesson {
+interface LessonBase {
   name: string;
   title: string;
   text: string;
   try: string;
   /** key: [label, min, max, start value] */
   sliders?: Record<string, [string, number, number, number]>;
+}
+
+/** A lesson that computes every output pixel with a formula */
+export interface PixelLesson extends LessonBase {
   kernel?: boolean;
   pixel(d: Uint8ClampedArray, x: number, y: number, p: Record<string, number>, k: number[]): RGB;
   explain(d: Uint8ClampedArray, x: number, y: number, p: Record<string, number>, out: RGB, k: number[]): string;
 }
+
+/** A lesson where a trained model reads the picture instead of a formula */
+export interface HandLesson extends LessonBase {
+  hands: true;
+}
+
+export type Lesson = PixelLesson | HandLesson;
+export const isPixelLesson = (l: Lesson): l is PixelLesson => 'pixel' in l;
 
 const SOBEL_X = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
 const SOBEL_Y = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
@@ -95,5 +107,17 @@ export const LESSONS: Lesson[] = [
       return `left-right change gx = ${Math.round(gx)}\ntop-bottom change gy = ${Math.round(gy)}\n` +
         `strength = sqrt(gx*gx + gy*gy) = ${Math.round(Math.hypot(gx, gy))}  ->  output ${o[0]}`;
     },
+  },
+  {
+    name: 'Hands',
+    title: '6. Tracking a hand',
+    text: 'No formula this time. A trained model finds your hand and places 21 points on it, the same model the Hand tracking article takes apart. The finger rules from that article then turn the points into a gesture.',
+    try: 'Make a peace sign, then slowly fold your middle finger and watch its row flip to down. Then set Smoothing to 0 and hold still: the points shake. Turn it up and they settle, but trail behind quick moves.',
+    sliders: {
+      hands: ['Hands to find', 1, 2, 1],
+      score: ['Lowest palm score, %', 10, 90, 50],
+      smooth: ['Smoothing', 0, 9, 5],
+    },
+    hands: true,
   },
 ];

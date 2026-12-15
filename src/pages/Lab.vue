@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue';
+import HandLab from '../components/HandLab.vue';
 import ImageViews from '../components/ImageViews.vue';
 import KernelEditor from '../components/KernelEditor.vue';
-import { H, W } from '../image';
-import { KERNELS, LESSONS, type Lesson } from '../lessons';
+import { isPixelLesson, KERNELS, LESSONS, type Lesson } from '../lessons';
 import { link, route } from '../router';
 
 const slug = (l: Lesson) => l.name.toLowerCase();
@@ -11,14 +11,22 @@ const startValues = (l: Lesson) =>
   Object.fromEntries(Object.entries(l.sliders ?? {}).map(([key, s]) => [key, s[3]]));
 
 const lesson = computed(() => LESSONS.find(l => slug(l) === route.value.id) ?? LESSONS[0]);
+const pixelLesson = computed(() => (isPixelLesson(lesson.value) ? lesson.value : null));
 const params = ref(startValues(lesson.value));
 const kernel = ref([...KERNELS['Do nothing']]);
 const stream = shallowRef<MediaStream | null>(null);
 const failed = ref(false);
 const status = computed(() => {
   if (failed.value) return 'Could not open the camera. Allow camera access in the browser, then try again.';
-  return stream.value ? 'Live camera' : 'Showing the sample picture';
+  if (stream.value) return 'Live camera';
+  return pixelLesson.value ? 'Showing the sample picture' : 'Camera off';
 });
+
+// Lessons that link to the article explaining what happens underneath
+const further: Record<string, [string, string, string]> = {
+  Convolution: ['Want to know how a network learns these numbers itself?', 'pixels-to-features', 'Read how kernels become features.'],
+  Hands: ['Want to see what happens inside the model?', 'hand-tracking', 'Read how hand tracking works.'],
+};
 
 watch(lesson, l => (params.value = startValues(l)));
 
@@ -26,7 +34,8 @@ async function toggleCamera() {
   failed.value = false;
   if (stream.value) return stopCamera();
   try {
-    stream.value = await navigator.mediaDevices.getUserMedia({ video: { width: W, height: H } });
+    // 640 × 480 gives the hand model enough detail; the pixel lessons scale it down
+    stream.value = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
   } catch {
     failed.value = true;
   }
@@ -94,15 +103,16 @@ async function onKey(e: KeyboardEvent) {
             </span>
             <input v-model.number="params[key]" type="range" :min="min" :max="max" class="w-full">
           </label>
-          <KernelEditor v-if="lesson.kernel" v-model="kernel" />
+          <KernelEditor v-if="pixelLesson?.kernel" v-model="kernel" />
         </div>
         <p class="mt-6 rounded-xl border border-line bg-surface p-4 text-[0.95rem]"><strong class="font-semibold">Try this.</strong> {{ lesson.try }}</p>
-        <p v-if="lesson.name === 'Convolution'" class="mt-4">
-          Want to know how a network learns these numbers itself?
-          <a :href="link('models', 'pixels-to-features')" class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-4 hover:decoration-accent">Read how kernels become features.</a>
+        <p v-if="further[lesson.name]" class="mt-4">
+          {{ further[lesson.name][0] }}
+          <a :href="link('models', further[lesson.name][1])" class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-4 hover:decoration-accent">{{ further[lesson.name][2] }}</a>
         </p>
       </section>
-      <ImageViews :lesson="lesson" :params="params" :kernel="kernel" :stream="stream" />
+      <ImageViews v-if="pixelLesson" :lesson="pixelLesson" :params="params" :kernel="kernel" :stream="stream" />
+      <HandLab v-else :params="params" :stream="stream" @camera="toggleCamera" />
     </div>
   </main>
 </template>

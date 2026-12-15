@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import LogoMark from './components/LogoMark.vue';
+import Credits from './pages/Credits.vue';
 import Home from './pages/Home.vue';
 import Lab from './pages/Lab.vue';
 import Models from './pages/Models.vue';
 import { link, route } from './router';
 
-const section = computed(() => (route.value.section === 'lab' || route.value.section === 'models' ? route.value.section : 'home'));
-const pages = { home: Home, lab: Lab, models: Models };
+const pages = { home: Home, lab: Lab, models: Models, credits: Credits };
+const section = computed(() => (Object.hasOwn(pages, route.value.section) ? route.value.section : 'home') as keyof typeof pages);
 // A plain #content link would change the route, so move focus by hand
 const skip = () => document.getElementById('content')?.focus();
 const navLink = (on: boolean) => (on ? 'bg-ink text-white' : 'text-ink-soft hover:bg-surface-2 hover:text-ink');
@@ -33,6 +34,9 @@ const navLink = (on: boolean) => (on ? 'bg-ink text-white' : 'text-ink-soft hove
     <component :is="pages[section]" />
   </div>
   <footer class="border-t border-line bg-surface">
-    <p class="mx-auto max-w-6xl px-5 py-8 text-sm text-ink-soft">Everything runs in your browser. Camera video never leaves this device.</p>
+    <div class="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-5 py-8 text-sm text-ink-soft">
+      <p>Everything runs in your browser. Camera video never leaves this device.</p>
+      <a :href="link('credits')" class="font-semibold text-ink-soft underline decoration-line decoration-2 underline-offset-4 hover:text-ink hover:decoration-accent">Credits and licenses</a>
+    </div>
   </footer>
 </template>
