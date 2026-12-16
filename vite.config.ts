@@ -42,7 +42,7 @@ function securityPolicy(): Plugin {
  * Open-source licenses ask anyone who passes the code on to include the license
  * and notices, so the build copies them from the installed packages. That way
  * they always match the version in use. onnxruntime-web ships without its own,
- * so those come from third_party/onnxruntime, and lesson 7's letter examples
+ * so those come from third_party/onnxruntime, and the sign letters lesson's examples
  * are data, not a package, so theirs is in third_party/aslnow (see the READMEs there).
  */
 const LICENSE_FILES: Record<string, string> = {

@@ -1,19 +1,27 @@
 <script setup lang="ts">
-import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, onUnmounted, ref, shallowRef, watch } from 'vue';
+import CourseNav from '../components/course/CourseNav.vue';
+import StepTabs, { type StepGroup } from '../components/course/StepTabs.vue';
 import FinderLab from '../components/FinderLab.vue';
 import HandLab from '../components/HandLab.vue';
 import ImageViews from '../components/ImageViews.vue';
 import KernelEditor from '../components/KernelEditor.vue';
 import ObjectLab from '../components/ObjectLab.vue';
 import SignLab from '../components/SignLab.vue';
-import { isPixelLesson, KERNELS, LESSONS, type Lesson } from '../lessons';
+import { stepFor, UNITS, unitPath } from '../curriculum';
+import { isPixelLesson, KERNELS, lessonSlug, LESSONS, type Lesson } from '../lessons';
 import { link, route } from '../router';
 
-const slug = (l: Lesson) => l.name.toLowerCase();
 const startValues = (l: Lesson) =>
   Object.fromEntries(Object.entries(l.sliders ?? {}).map(([key, s]) => [key, s[3]]));
 
-const lesson = computed(() => LESSONS.find(l => slug(l) === route.value.id) ?? LESSONS[0]);
+// The Lab's tabs, grouped by the unit each lesson belongs to
+const groups: StepGroup[] = UNITS
+  .map(u => ({ title: u.title, steps: u.steps.filter(s => s.kind === 'lab') }))
+  .filter(g => g.steps.length);
+
+const lesson = computed(() => LESSONS.find(l => lessonSlug(l) === route.value.id) ?? LESSONS[0]);
+const step = computed(() => stepFor('lab', lessonSlug(lesson.value))!);
 const pixelLesson = computed(() => (isPixelLesson(lesson.value) ? lesson.value : null));
 const modelLesson = computed(() => (isPixelLesson(lesson.value) ? null : lesson.value.model));
 const params = ref(startValues(lesson.value));
@@ -30,7 +38,7 @@ const status = computed(() => {
 const further: Record<string, [string, string, string]> = {
   Convolution: ['Want to know how a network learns these numbers itself?', 'pixels-to-features', 'Read how kernels become features.'],
   Hands: ['Want to see what happens inside the model?', 'hand-tracking', 'Read how hand tracking works.'],
-  Signs: ['Its 21 points come from the hand model in lesson 6.', 'hand-tracking', 'Read how hand tracking works.'],
+  Signs: ['Its 21 points come from the hand model in Tracking a hand.', 'hand-tracking', 'Read how hand tracking works.'],
   Objects: ['Want to step through what a detector does?', 'object-detection', 'Read how object detection works.'],
   Words: ['Thresholds, overlap and duplicates work as in any detector.', 'object-detection', 'Read how object detection works.'],
 };
@@ -53,19 +61,6 @@ function stopCamera() {
   stream.value = null;
 }
 onUnmounted(stopCamera);
-
-// Tabs: arrow keys move between lessons, as people expect from a tab list
-async function onKey(e: KeyboardEvent) {
-  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-  const edge = { Home: 0, End: LESSONS.length - 1 }[e.key];
-  if (step === undefined && edge === undefined) return;
-  e.preventDefault();
-  const i = LESSONS.indexOf(lesson.value);
-  const next = LESSONS[edge ?? (i + step! + LESSONS.length) % LESSONS.length];
-  location.hash = link('lab', slug(next));
-  await nextTick();
-  document.getElementById(`tab-${slug(next)}`)?.focus();
-}
 </script>
 
 <template>
@@ -87,22 +82,18 @@ async function onKey(e: KeyboardEvent) {
           </div>
         </div>
 
-        <div class="mt-10 inline-flex flex-wrap gap-1 rounded-xl border border-line bg-white p-1 shadow-xs" role="tablist" aria-label="Lessons" @keydown="onKey">
-          <a v-for="(l, n) in LESSONS" :id="`tab-${slug(l)}`" :key="l.name" role="tab" :href="link('lab', slug(l))"
-            :aria-selected="l === lesson" :tabindex="l === lesson ? 0 : -1" aria-controls="lesson"
-            class="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[0.95rem] font-semibold no-underline transition-colors"
-            :class="l === lesson ? 'bg-ink text-white' : 'text-ink-soft hover:bg-surface hover:text-ink'">
-            <span class="font-mono text-xs" :class="l === lesson ? 'text-white/70' : 'text-ink-soft/80'">{{ n + 1 }}</span>{{ l.name }}
-          </a>
-        </div>
+        <StepTabs class="mt-10" label="Lab lessons" :groups="groups" :current="step" />
       </div>
     </section>
 
     <div class="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 px-5 py-12" :class="lesson.wide ? '' : 'lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]'">
       <!-- A wide lesson puts its sliders in a second column beside the text, above the figure -->
-      <section id="lesson" role="tabpanel" :aria-labelledby="`tab-${slug(lesson)}`"
+      <section :aria-labelledby="`title-${step.slug}`"
         :class="lesson.wide ? 'grid grid-cols-1 content-start gap-x-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] [&>p]:max-w-[65ch]' : ''">
-        <h2 class="text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">{{ lesson.title.replace(/^\d+\.\s*/, '') }}</h2>
+        <header>
+          <p class="text-sm font-semibold text-ink-soft"><span class="font-mono text-xs">{{ step.label }}</span> · {{ unitPath(step.unit) }}</p>
+          <h2 :id="`title-${step.slug}`" class="mt-1 text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">{{ lesson.title }}</h2>
+        </header>
         <p class="mt-4">{{ lesson.text }}</p>
         <div id="controls" class="mt-6 grid content-start gap-5" :class="lesson.wide ? 'lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-1' : ''">
           <label v-for="([label, min, max], key) in lesson.sliders" :key="key" class="grid gap-1.5">
@@ -125,6 +116,9 @@ async function onKey(e: KeyboardEvent) {
       <SignLab v-else-if="modelLesson === 'signs'" :params="params" :stream="stream" @camera="toggleCamera" />
       <ObjectLab v-else-if="modelLesson === 'objects'" :params="params" :stream="stream" @camera="toggleCamera" />
       <FinderLab v-else :params="params" :stream="stream" @camera="toggleCamera" />
+    </div>
+    <div class="mx-auto max-w-6xl px-5 pt-8 pb-16">
+      <CourseNav :step="step" />
     </div>
   </main>
 </template>

@@ -25,6 +25,8 @@ export interface ModelLesson extends LessonBase {
 
 export type Lesson = PixelLesson | ModelLesson;
 export const isPixelLesson = (l: Lesson): l is PixelLesson => 'pixel' in l;
+/** The lesson's part of its Lab address, #/lab/<slug> */
+export const lessonSlug = (l: Lesson) => l.name.toLowerCase();
 
 const SOBEL_X = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
 const SOBEL_Y = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
@@ -43,7 +45,7 @@ export const KERNELS: Record<string, number[]> = {
 export const LESSONS: Lesson[] = [
   {
     name: 'Pixels',
-    title: '1. A picture is a grid of numbers',
+    title: 'A picture is a grid of numbers',
     text: 'A computer sees no shapes or faces, only a grid of pixels. Each pixel holds three numbers from 0 to 255: red, green and blue.',
     try: 'Make the blocks large. At what size can you no longer tell what the picture shows?',
     sliders: { size: ['Block size', 1, 32, 8] },
@@ -55,7 +57,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     name: 'Grayscale',
-    title: '2. From color to grayscale',
+    title: 'From color to grayscale',
     text: 'Many methods only need brightness, so three numbers become one. Green counts most because our eyes are most sensitive to it.',
     try: 'Set red and blue to 0. Then try green alone at 0. Which change hurts the picture more?',
     sliders: { r: ['Red weight %', 0, 100, 30], g: ['Green weight %', 0, 100, 59], b: ['Blue weight %', 0, 100, 11] },
@@ -71,7 +73,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     name: 'Threshold',
-    title: '3. Threshold: making a decision',
+    title: 'Threshold: making a decision',
     text: 'If a pixel is brighter than the threshold it becomes white, otherwise black. This is the simplest way to separate an object from its background.',
     try: 'Find the value that best separates the dark shapes from the paper.',
     sliders: { t: ['Threshold', 0, 255, 128] },
@@ -83,7 +85,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     name: 'Convolution',
-    title: '4. Convolution: looking at neighbors',
+    title: 'Convolution: looking at neighbors',
     text: 'A kernel is a small grid of weights. Slide it over every pixel, multiply each neighbor by its weight, and add the results. Neural networks for images are built from this same step.',
     try: 'Pick Blur, then Sharpen. Then type your own nine numbers.',
     kernel: true,
@@ -95,7 +97,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     name: 'Edges',
-    title: '5. Finding edges',
+    title: 'Finding edges',
     text: 'An edge is where brightness changes quickly. The Sobel method uses two kernels, one for left to right change and one for top to bottom change, then combines them.',
     try: 'Raise the minimum strength until only the important outlines remain.',
     sliders: { min: ['Minimum edge strength', 0, 255, 40] },
@@ -111,9 +113,31 @@ export const LESSONS: Lesson[] = [
     },
   },
   {
+    name: 'Objects',
+    title: 'Finding objects',
+    text: 'No formula this time. A trained model, EfficientDet-Lite0, looks at the whole picture once and returns boxes, each with one of 80 labels and a score. The Object detection article shows the steps inside. Here you set the threshold that decides which boxes count.',
+    try: 'Hold a cup, a phone or a book up to the camera and lower the threshold slowly: dashed boxes turn solid, and some of them sit on nothing at all. Then show it something that is not one of its 80 labels, such as earbuds, a tumbler or a pen, and see what it calls it instead.',
+    sliders: {
+      score: ['Lowest score, %', 5, 95, 50],
+      max: ['Most boxes', 1, 20, 10],
+    },
+    model: 'objects',
+  },
+  {
+    name: 'Words',
+    title: 'Finding what you type',
+    text: 'EfficientDet-Lite0, in Finding objects, only knows 80 labels. OWL-ViT reads words instead: you type what to look for, and it compares every patch of the picture with each phrase. Nothing is fixed in advance, so it can look for a tumbler, earbuds or a red pen.',
+    try: 'Type a cup, a mug, a tumbler and search a photo of one thing: the same object gets a different score for each word. Then tap patches in the grid. Every one of the 576 proposes a box, even the ones over empty table. Set the overlap to 100 to see every duplicate box at once.',
+    sliders: {
+      score: ['Lowest score, %', 1, 60, 10],
+      overlap: ['Overlap that makes a duplicate, %', 10, 100, 30],
+    },
+    model: 'words',
+  },
+  {
     name: 'Hands',
-    title: '6. Tracking a hand',
-    text: 'No formula this time. A trained model finds your hand and places 21 points on it, the same model the Hand tracking article takes apart. The finger rules from that article then turn the points into a gesture.',
+    title: 'Tracking a hand',
+    text: 'A different kind of answer: instead of boxes, a trained model places 21 points on your hand. It is really two models, a palm detector and a landmark model, the pair the Hand tracking article takes apart. The finger rules from that article then turn the points into a gesture.',
     try: 'Make a peace sign, then slowly fold your middle finger and watch its row flip to down. Then set Smoothing to 0 and hold still: the points shake. Turn it up and they settle, yet still keep up when you wave, because smoothing backs off for fast moves.',
     sliders: {
       hands: ['Hands to find', 1, 2, 1],
@@ -124,8 +148,8 @@ export const LESSONS: Lesson[] = [
   },
   {
     name: 'Signs',
-    title: '7. Reading sign language letters',
-    text: 'Lesson 6\'s 21 points, read as letters of the American Sign Language alphabet. No network learns anything this time: the model is 2,122 example hands, each signing one letter, and your hand gets the letter of the examples nearest to it.',
+    title: 'Reading sign language letters',
+    text: 'The 21 points from Tracking a hand, read as letters of the American Sign Language alphabet. No network learns anything this time: the model is 2,122 example hands, each signing one letter, and your hand gets the letter of the examples nearest to it.',
     try: 'Make A, then S: only the thumb moves, from beside the fist to across the fingers, and the nearest examples change letter with it. Set the farthest distance to 5% and most of them stop voting. Then teach it a sign of your own, such as one from Filipino Sign Language, and watch it join the chart.',
     sliders: {
       k: ['Nearest examples that vote', 1, 15, 3],
@@ -134,27 +158,5 @@ export const LESSONS: Lesson[] = [
     // The camera, the letter chart and the message are used together, so they sit side by side
     wide: true,
     model: 'signs',
-  },
-  {
-    name: 'Objects',
-    title: '8. Finding objects',
-    text: 'A second trained model, EfficientDet-Lite0, looks at the whole picture once and returns boxes, each with one of 80 labels and a score. The Object detection article shows the steps inside. Here you set the threshold that decides which boxes count.',
-    try: 'Hold a cup, a phone or a book up to the camera and lower the threshold slowly: dashed boxes turn solid, and some of them sit on nothing at all. Then show it something that is not one of its 80 labels, such as earbuds, a tumbler or a pen, and see what it calls it instead.',
-    sliders: {
-      score: ['Lowest score, %', 5, 95, 50],
-      max: ['Most boxes', 1, 20, 10],
-    },
-    model: 'objects',
-  },
-  {
-    name: 'Words',
-    title: '9. Finding what you type',
-    text: 'Lesson 8\'s model only knows 80 labels. OWL-ViT reads words instead: you type what to look for, and it compares every patch of the picture with each phrase. Nothing is fixed in advance, so it can look for a tumbler, earbuds or a red pen.',
-    try: 'Type a cup, a mug, a tumbler and search a photo of one thing: the same object gets a different score for each word. Then tap patches in the grid. Every one of the 576 proposes a box, even the ones over empty table. Set the overlap to 100 to see every duplicate box at once.',
-    sliders: {
-      score: ['Lowest score, %', 1, 60, 10],
-      overlap: ['Overlap that makes a duplicate, %', 10, 100, 30],
-    },
-    model: 'words',
   },
 ];

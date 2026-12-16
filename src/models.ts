@@ -25,6 +25,14 @@ export const ARTICLES: Article[] = [
     body: PixelsToFeatures,
   },
   {
+    slug: 'model-families',
+    title: 'Model families',
+    summary: 'How CNN, ResNet, YOLO, U-Net and the rest are related, and how each one runs.',
+    lede: 'CNN, ResNet, YOLO, U-Net, MediaPipe Hands. Some of these names are a way of building a network, some are a family of models, and one is a single trained file. Most of them share the same first half.',
+    io: { input: 'A picture', output: 'A label, boxes, a mask or points', inside: 'A shared backbone, then a head for the task' },
+    body: ModelFamilies,
+  },
+  {
     slug: 'object-detection',
     title: 'Object detection',
     summary: 'How a model answers what is in the picture and where, and how overlapping guesses get cleaned up.',
@@ -39,13 +47,5 @@ export const ARTICLES: Article[] = [
     lede: 'A hand tracker turns a camera frame into 21 points: the wrist plus four joints on each finger. Everything else, such as counting fingers, drawing in the air or a pinch to click, is arithmetic on those points.',
     io: { input: 'Camera frame', output: '21 points per hand, each x, y and z', inside: 'Palm detector, then landmark model' },
     body: HandTracking,
-  },
-  {
-    slug: 'model-families',
-    title: 'Model families',
-    summary: 'How CNN, ResNet, YOLO, U-Net and the rest are related, and how each one runs.',
-    lede: 'CNN, ResNet, YOLO, U-Net, MediaPipe Hands. Some of these names are a way of building a network, some are a family of models, and one is a single trained file. Most of them share the same first half.',
-    io: { input: 'A picture', output: 'A label, boxes, a mask or points', inside: 'A shared backbone, then a head for the task' },
-    body: ModelFamilies,
   },
 ];

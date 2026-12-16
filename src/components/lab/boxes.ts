@@ -13,8 +13,8 @@ export const centerOf = (b: Found): [number, number] => [b.x + b.w / 2, b.y + b.
 /**
  * Which box a tap at (x, y) means. Boxes often overlap: a cup sits inside the
  * dining table's box, and a person's box may cover the chair they sit on. In
- * lesson 9 every dashed duplicate sits on the better box it was merged into.
- * Lessons 8 and 9 both use this.
+ * Finding what you type every dashed duplicate sits on the better box it was
+ * merged into. That lesson and Finding objects both use this.
  *
  * @param boxes The boxes on screen, highest score first.
  * @returns The box to follow, or null to go back to following the top box.

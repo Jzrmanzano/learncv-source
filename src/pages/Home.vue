@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import StepKind from '../components/course/StepKind.vue';
+import UnitSteps from '../components/course/UnitSteps.vue';
 import HeroPicture from '../components/HeroPicture.vue';
-import { ARTICLES } from '../models';
-import { LESSONS } from '../lessons';
+import { PATH, TOP_UNITS, type Step } from '../curriculum';
 import { link } from '../router';
 
-const lessonTitle = (t: string) => t.replace(/^\d+\.\s*/, '');
+const count = (kind: Step['kind']) => PATH.filter(s => s.kind === kind).length;
 </script>
 
 <template>
@@ -18,7 +19,7 @@ const lessonTitle = (t: string) => t.replace(/^\d+\.\s*/, '');
             becomes a grid of numbers, and works up to how models find objects and track hands.
           </p>
           <div class="mt-8 flex flex-wrap gap-2.5">
-            <a :href="link('lab')" class="btn btn-primary px-5 py-2.5 text-base no-underline">Open the Lab</a>
+            <a :href="PATH[0].href" class="btn btn-primary px-5 py-2.5 text-base no-underline">Start the course</a>
             <a :href="link('models')" class="btn px-5 py-2.5 text-base no-underline">Read about the models</a>
           </div>
         </div>
@@ -26,40 +27,32 @@ const lessonTitle = (t: string) => t.replace(/^\d+\.\s*/, '');
       </div>
     </section>
 
-    <div class="mx-auto grid max-w-6xl gap-14 px-5 py-16 sm:py-20 md:grid-cols-2">
-      <section aria-labelledby="home-lab">
-        <h2 id="home-lab" class="text-3xl font-bold tracking-[-0.03em]">
-          <a :href="link('lab')" class="text-ink no-underline hover:text-accent">Lab</a>
-        </h2>
-        <p class="mt-2 text-ink-soft">Lessons you can poke at, using your camera or a sample picture.</p>
-        <ol class="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line">
-          <li v-for="(l, n) in LESSONS" :key="l.name">
-            <a :href="link('lab', l.name.toLowerCase())"
-              class="group flex items-center gap-4 bg-white px-4 py-3 font-semibold text-ink no-underline transition-colors hover:bg-surface">
-              <span class="grid size-6 place-items-center rounded-md bg-surface-2 font-mono text-xs text-ink-soft">{{ n + 1 }}</span>
-              <span class="group-hover:text-accent">{{ lessonTitle(l.title) }}</span>
-            </a>
-          </li>
-        </ol>
-      </section>
+    <section aria-labelledby="home-course" class="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+      <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <div>
+          <h2 id="home-course" class="text-3xl font-bold tracking-[-0.03em]">The course</h2>
+          <p class="mt-2 max-w-2xl text-ink-soft">
+            {{ count('lab') }} labs and {{ count('read') }} readings, in order. Every step ends with a link to the next one.
+          </p>
+        </div>
+        <dl class="grid gap-1.5 text-sm text-ink-soft">
+          <div class="flex items-center gap-2.5"><dt><StepKind kind="lab" /></dt><dd>Try it on your camera or a sample picture</dd></div>
+          <div class="flex items-center gap-2.5"><dt><StepKind kind="read" /></dt><dd>A reading with figures you can move</dd></div>
+        </dl>
+      </div>
 
-      <section aria-labelledby="home-models">
-        <h2 id="home-models" class="text-3xl font-bold tracking-[-0.03em]">
-          <a :href="link('models')" class="text-ink no-underline hover:text-accent">Models</a>
-        </h2>
-        <p class="mt-2 text-ink-soft">What goes on inside the models behind detection and tracking, with figures you can move.</p>
-        <ol class="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line">
-          <li v-for="(a, n) in ARTICLES" :key="a.slug">
-            <a :href="link('models', a.slug)" class="group flex gap-4 bg-white px-4 py-3.5 text-ink no-underline transition-colors hover:bg-surface">
-              <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-surface-2 font-mono text-xs text-ink-soft">{{ n + 1 }}</span>
-              <span>
-                <b class="block font-semibold group-hover:text-accent">{{ a.title }}</b>
-                <span class="mt-0.5 block text-[0.95rem] text-ink-soft">{{ a.summary }}</span>
-              </span>
-            </a>
-          </li>
-        </ol>
-      </section>
-    </div>
+      <ol class="mt-10 grid gap-12">
+        <li v-for="u in TOP_UNITS" :key="u.id" class="grid items-start gap-5 border-t border-line pt-8 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-12">
+          <div>
+            <p class="font-mono text-sm text-ink-soft">Unit {{ u.number }}</p>
+            <h3 class="mt-1 text-2xl leading-tight font-bold tracking-[-0.02em]">{{ u.title }}</h3>
+            <p class="mt-2 text-[0.95rem] text-ink-soft">{{ u.summary }}</p>
+          </div>
+          <div class="overflow-hidden rounded-xl border border-line bg-white">
+            <UnitSteps :unit="u" />
+          </div>
+        </li>
+      </ol>
+    </section>
   </main>
 </template>

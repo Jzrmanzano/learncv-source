@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import KernelQuestions from '../../components/models/KernelQuestions.vue';
 import LayerStack from '../../components/models/LayerStack.vue';
-import NextLink from '../../components/models/NextLink.vue';
 import QuickCheck from '../../components/models/QuickCheck.vue';
 import ReluPool from '../../components/models/ReluPool.vue';
 import TrainKernel from '../../components/models/TrainKernel.vue';
@@ -83,11 +82,9 @@ const checks: Check[] = [
   <p>
     Object detectors and hand trackers reuse this idea. They keep the stack of layers, called the backbone, and
     replace the final "which category" step with something else: boxes with scores for detection, or coordinates
-    of 21 points for a hand. The next two articles show what they put on top.
+    of 21 points for a hand. <a :href="link('models', 'model-families')">Model families</a>, next, lines up the heads
+    they put on top, and the two readings inside it take a detector and a hand tracker apart.
   </p>
 
   <QuickCheck :items="checks" />
-
-  <NextLink :href="link('models', 'object-detection')" label="Next" title="Object detection"
-    summary="How a model answers what is in the picture and where, and how overlapping guesses get cleaned up." />
 </template>

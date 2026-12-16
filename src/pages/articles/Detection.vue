@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import DetectorSteps from '../../components/models/DetectorSteps.vue';
 import IouDrag from '../../components/models/IouDrag.vue';
-import NextLink from '../../components/models/NextLink.vue';
 import QuickCheck from '../../components/models/QuickCheck.vue';
 import type { Check } from '../../components/models/shared';
 import { link } from '../../router';
@@ -46,9 +45,10 @@ const checks: Check[] = [
     a missing one.
   </p>
   <p>
-    You can try the trade-off on a real detector, EfficientDet-Lite0, in <a :href="link('lab', 'objects')">Lab lesson 8</a>.
-    It runs on your camera, and the threshold is a slider. <a :href="link('lab', 'words')">Lesson 9</a> swaps its 80 fixed
-    labels for words you type, and lets you set the overlap that counts as a duplicate as well.
+    You can try the trade-off on a real detector, EfficientDet-Lite0, in the <a :href="link('lab', 'objects')">Finding objects</a>
+    lab right after this reading. It runs on your camera, and the threshold is a slider. The lab after that,
+    <a :href="link('lab', 'words')">Finding what you type</a>, swaps its 80 fixed labels for words you type, and lets you set
+    the overlap that counts as a duplicate as well.
   </p>
 
   <h2>Overlap decides what is a duplicate</h2>
@@ -63,7 +63,4 @@ const checks: Check[] = [
   <IouDrag />
 
   <QuickCheck :items="checks" />
-
-  <NextLink label="Next" title="Hand tracking" :href="link('models', 'hand-tracking')"
-    summary="Why tracking a hand takes two models, and how 21 points become a gesture." />
 </template>

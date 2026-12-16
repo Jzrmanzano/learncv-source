@@ -1,9 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import CourseNav from '../components/course/CourseNav.vue';
+import StepTabs, { type StepGroup } from '../components/course/StepTabs.vue';
+import { stepFor, TOP_UNITS, unitPath, unitsUnder, type Unit } from '../curriculum';
 import { ARTICLES } from '../models';
-import { link, route } from '../router';
+import { route } from '../router';
+
+// One group per unit's readings. A unit that goes deeper into an article, such as
+// Object detection inside Model families, joins a group of its own right after it.
+const reads = (u: Unit) => u.steps.filter(s => s.kind === 'read');
+const groups: StepGroup[] = TOP_UNITS.flatMap(u => [
+  { title: u.title, steps: reads(u) },
+  ...reads(u).map(s => ({ title: `Inside ${s.title}`, steps: unitsUnder(s).flatMap(reads) })),
+]).filter(g => g.steps.length);
 
 const article = computed(() => ARTICLES.find(a => a.slug === route.value.id) ?? ARTICLES[0]);
+const step = computed(() => stepFor('read', article.value.slug)!);
 const signature = computed(() => [
   ['Input', article.value.io.input],
   ['Inside', article.value.io.inside],
@@ -15,22 +27,12 @@ const signature = computed(() => [
   <main>
     <section class="plot-paper border-b border-line">
       <div class="mx-auto max-w-6xl px-5 pt-8 pb-14 sm:pb-20">
-        <nav aria-label="Articles">
-          <ol class="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-white p-1 shadow-xs">
-            <li v-for="(a, n) in ARTICLES" :key="a.slug">
-              <a :href="link('models', a.slug)" :aria-current="a === article ? 'page' : undefined"
-                class="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[0.95rem] font-semibold no-underline transition-colors"
-                :class="a === article ? 'bg-ink text-white' : 'text-ink-soft hover:bg-surface hover:text-ink'">
-                <span class="font-mono text-xs" :class="a === article ? 'text-white/70' : 'text-ink-soft/80'">{{ n + 1 }}</span>
-                {{ a.title }}
-              </a>
-            </li>
-          </ol>
-        </nav>
+        <StepTabs label="Readings" :groups="groups" :current="step" />
 
         <div class="mt-12 grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div>
-            <h1 class="text-[clamp(2.6rem,6.4vw,4.75rem)] leading-[1.02] font-bold tracking-[-0.035em]">{{ article.title }}</h1>
+            <p class="text-sm font-semibold text-ink-soft"><span class="font-mono text-xs">{{ step.label }}</span> · {{ unitPath(step.unit) }}</p>
+            <h1 class="mt-2 text-[clamp(2.6rem,6.4vw,4.75rem)] leading-[1.02] font-bold tracking-[-0.035em]">{{ article.title }}</h1>
             <p class="mt-6 max-w-2xl text-xl leading-relaxed text-ink-soft">{{ article.lede }}</p>
           </div>
           <dl class="overflow-hidden rounded-xl border border-line bg-white text-sm shadow-xs" aria-label="What the model takes in and returns">
@@ -45,7 +47,7 @@ const signature = computed(() => [
       </div>
     </section>
 
-    <article :key="article.slug" class="mx-auto max-w-6xl px-5 pt-14 pb-20
+    <article :key="article.slug" class="mx-auto max-w-6xl px-5 pt-14
       [&>h2]:mt-20 [&>h2]:max-w-[38rem] [&>h2]:text-[1.85rem] [&>h2]:leading-tight [&>h2]:font-bold [&>h2]:tracking-[-0.025em]
       [&>h2:first-child]:mt-0
       [&>p]:mt-5 [&>p]:max-w-[38rem]
@@ -53,5 +55,8 @@ const signature = computed(() => [
       [&>ul]:mt-5 [&>ul]:max-w-[38rem] [&>ul]:list-disc [&>ul]:pl-6 [&>ul>li]:mt-2 [&>ul>li]:marker:text-accent">
       <component :is="article.body" />
     </article>
+    <div class="mx-auto max-w-6xl px-5 pt-20 pb-20">
+      <CourseNav :step="step" />
+    </div>
   </main>
 </template>
