@@ -1,4 +1,4 @@
-// Nearest neighbours over hand shapes, for lesson 7. It has no imports, so the
+// Nearest neighbours over hand shapes, for the sign language letters lesson. It has no imports, so the
 // script that builds the letter examples (scripts/asl-letters.mjs) runs this
 // same code, and its accuracy figures are for exactly what the page does.
 

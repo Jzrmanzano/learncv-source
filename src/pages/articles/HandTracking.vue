@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import HandGestures from '../../components/models/HandGestures.vue';
 import HandPipeline from '../../components/models/HandPipeline.vue';
-import NextLink from '../../components/models/NextLink.vue';
 import QuickCheck from '../../components/models/QuickCheck.vue';
 import type { Check } from '../../components/models/shared';
 import { link } from '../../router';
@@ -56,13 +55,11 @@ const checks: Check[] = [
   </p>
 
   <p>
-    You can run the real model on your own camera in <a :href="link('lab', 'hands')">Lab lesson 6</a>, with these
-    finger rules reading your hand. <a :href="link('lab', 'signs')">Lesson 7</a> reads the same points a different way:
+    You can run the real model on your own camera in the <a :href="link('lab', 'hands')">Tracking a hand</a> lab, with these
+    finger rules reading your hand. The lab after it, <a :href="link('lab', 'signs')">Reading sign language letters</a>,
+    reads the same points a different way:
     it compares them with example hands to name letters of the ASL alphabet.
   </p>
 
   <QuickCheck :items="checks" />
-
-  <NextLink :href="link('models', 'model-families')" label="Next" title="Model families"
-    summary="How CNN, ResNet, YOLO, U-Net and the rest are related, and how each one runs." />
 </template>

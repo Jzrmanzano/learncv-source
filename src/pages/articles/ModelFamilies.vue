@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import HeadSwap from '../../components/models/HeadSwap.vue';
 import ModelTree from '../../components/models/ModelTree.vue';
-import NextLink from '../../components/models/NextLink.vue';
 import QuickCheck from '../../components/models/QuickCheck.vue';
 import type { Check } from '../../components/models/shared';
 import { link } from '../../router';
@@ -72,8 +71,13 @@ const checks: Check[] = [
     YOLO show they are still competitive.
   </p>
 
-  <QuickCheck :items="checks" />
+  <h2>Two heads, up close</h2>
+  <p>
+    The next two readings each open up one head from the figure above, and each ends in labs where a real model runs
+    on your camera. <a :href="link('models', 'object-detection')">Object detection</a> follows the Detect head from
+    feature maps to a clean list of boxes. <a :href="link('models', 'hand-tracking')">Hand tracking</a> then pairs a
+    detector with a Find points model, so it builds on the reading before it.
+  </p>
 
-  <NextLink :href="link('lab', 'hands')" label="Try it in" title="The Lab"
-    summary="Run a real model, MediaPipe Hands, on your own camera and watch it place 21 points on your hand." />
+  <QuickCheck :items="checks" />
 </template>

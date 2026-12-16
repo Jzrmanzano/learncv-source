@@ -1,4 +1,4 @@
-// A hand's points and bones, drawn over the picture in lessons 6 and 7
+// A hand's points and bones, drawn over the picture in the hand tracking lessons
 import { BONES } from '../models/hand';
 import { FINGER_COLOR, INK } from '../models/shared';
 

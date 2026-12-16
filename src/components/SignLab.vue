@@ -417,7 +417,7 @@ onMounted(async () => {
       <div>
         <h3 class="font-bold">How it reads a sign</h3>
         <ol class="mt-3 grid list-decimal gap-2 pl-5">
-          <li>Lesson 6's model places 21 points on your hand.</li>
+          <li>The hand model from Tracking a hand places 21 points on your hand.</li>
           <li>
             The points move so the wrist sits at 0, 0, and are scaled to one size, so a hand near the camera or far from it
             gives the same numbers. They are not turned upright, because turning changes the letter: H is U held sideways.

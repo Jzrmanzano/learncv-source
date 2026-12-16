@@ -455,7 +455,7 @@ onMounted(() => {
       <div>
         <h3 class="font-bold">How it reads your words</h3>
         <p class="mt-2 text-[0.95rem]">
-          Lesson 8's model ends in 90 fixed label slots. OWL-ViT ends in a comparison instead, so the labels are whatever you type.
+          EfficientDet-Lite0, in Finding objects, ends in 90 fixed label slots. OWL-ViT ends in a comparison instead, so the labels are whatever you type.
         </p>
         <ol class="mt-3 grid list-decimal gap-2 pl-5 text-[0.95rem]">
           <li>A text transformer turns each phrase into a list of 512 numbers, its embedding. Phrases are cut at 16 tokens.</li>

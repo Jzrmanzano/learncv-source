@@ -267,7 +267,7 @@ onMounted(async () => {
           Shown a white travel tumbler, it said <b class="font-mono text-[0.85rem]">toilet 0.81</b>. An AirPods case got
           <b class="font-mono text-[0.85rem]">toilet 0.72</b>, and the earbuds <b class="font-mono text-[0.85rem]">mouse 0.72</b>.
           It has no label for any of them, so it picked the closest of its 80. The score says how sure it is among its own
-          labels, not whether the object is one of them. In <a class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-2 hover:decoration-accent" :href="link('lab', 'words')">lesson 9</a>
+          labels, not whether the object is one of them. In <a class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-2 hover:decoration-accent" :href="link('lab', 'words')">Finding what you type</a>
           you type the label instead.
         </p>
         <ul class="mt-3 flex flex-wrap gap-1" aria-label="Labels the model knows; found ones are marked">

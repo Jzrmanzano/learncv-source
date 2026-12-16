@@ -1,4 +1,4 @@
-// Lesson 7's examples: the ASL letters that ship with the site, made from the
+// The sign language letters lesson's examples: the ASL letters that ship with the site, made from the
 // ASLNow! dataset (MIT License; see the Credits page) by scripts/asl-letters.mjs,
 // and the signs a visitor teaches, which stay in their own browser.
 import { SIZE } from './components/lab/nearest';

@@ -7,7 +7,7 @@
 // It holds 2,122 hands, each a JSON file of the 21 points MediaPipe's Hand
 // Landmarker placed on someone signing a letter, in a folder named for the letter.
 //
-// What it changes: each hand becomes the shape lesson 7 compares (see
+// What it changes: each hand becomes the shape the sign letters lesson compares (see
 // src/components/lab/nearest.ts), stored as one byte per number. The dataset
 // gives x and y as fractions of the picture's width and height, and does not
 // say how wide the pictures were; its bone lengths fit 16:9 best, so x is

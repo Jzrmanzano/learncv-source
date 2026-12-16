@@ -105,7 +105,7 @@ points MediaPipe's Hand Landmarker placed on someone signing a letter of the
 ASL alphabet, A to Z. (SHA-256 of every file's path and numbers, in order:
 8e3893de80709d78b99f6c50061323ac9a075adea1e6fabf74c26c74e832d444.)
 
-CHANGED: the hands are stored as the shapes lesson 7 compares, not as the
+CHANGED: the hands are stored as the shapes the Lab compares, not as the
 dataset's JSON files. For each hand, x was multiplied by 16/9 (the dataset gives
 x and y as fractions of a picture of unknown shape, and 16:9 fits the hands'
 proportions best), the wrist was moved to 0, 0, and the points were scaled so

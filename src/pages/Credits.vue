@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { stepFor } from '../curriculum';
 import { link } from '../router';
 
 interface Credit {
@@ -71,7 +72,8 @@ interface ModelCredit {
   license: [string, string];
   /** What it does, finished by links to its Lab lessons */
   does: string;
-  lessons: [number, string][];
+  /** The Lab lessons that use it, by slug */
+  lessons: string[];
   /** How the copy this site serves relates to the original */
   copy: string;
   /** [link text, address, text after the link] */
@@ -83,7 +85,7 @@ interface ModelCredit {
 
 const models: ModelCredit[] = [
   {
-    name: 'MediaPipe Hand Landmarker', by: 'Google', does: 'It finds the hands in a picture and places the 21 points in', lessons: [[6, 'hands'], [7, 'signs']], copy: UNCHANGED,
+    name: 'MediaPipe Hand Landmarker', by: 'Google', does: 'It finds the hands in a picture and places the 21 points in', lessons: ['hands', 'signs'], copy: UNCHANGED,
     license: APACHE_LICENSE,
     links: [
       ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker', ''],
@@ -99,7 +101,7 @@ const models: ModelCredit[] = [
     name: 'ASLNow! fingerspelling dataset', by: 'Sidney Trzepacz',
     license: ['MIT License', 'https://github.com/sid220/asl-now/blob/ada5cd47541ed1fa2a6db42e7a2d5b6c9fc3f5c9/LICENSE'],
     does: '2,122 hands signing the letters of the ASL alphabet, recorded by several people with MediaPipe\'s Hand Landmarker. They are the examples your hand is compared with in',
-    lessons: [[7, 'signs']],
+    lessons: ['signs'],
     copy: 'This site serves them as the shapes the lesson compares: each hand moved to its wrist, scaled to one size and ' +
       'stored as one byte per number. Depth is left out, and the pictures are taken to be 16:9, the shape that fits the hands\' proportions best.',
     links: [
@@ -113,7 +115,7 @@ const models: ModelCredit[] = [
     },
   },
   {
-    name: 'EfficientDet-Lite0', by: 'Google', does: 'Packaged for MediaPipe\'s Object Detector, it finds and names the objects in', lessons: [[8, 'objects']], copy: UNCHANGED,
+    name: 'EfficientDet-Lite0', by: 'Google', does: 'Packaged for MediaPipe\'s Object Detector, it finds and names the objects in', lessons: ['objects'], copy: UNCHANGED,
     license: APACHE_LICENSE,
     links: [
       ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/object_detector', ''],
@@ -127,7 +129,7 @@ const models: ModelCredit[] = [
     },
   },
   {
-    name: 'OWL-ViT (ViT-B/32)', by: 'Google Research', does: 'It looks for the words you type, in', lessons: [[9, 'words']], license: APACHE_LICENSE,
+    name: 'OWL-ViT (ViT-B/32)', by: 'Google Research', does: 'It looks for the words you type, in', lessons: ['words'], license: APACHE_LICENSE,
     copy: 'This site serves Xenova\'s ONNX conversion of the model, made for Transformers.js, with one change: a step at the ' +
       'end of its scoring worked in 64-bit numbers, which ONNX Runtime in the browser cannot run, and now works in 32-bit. ' +
       'The scores that come out are identical. The file is split into five parts so the site can serve it.',
@@ -169,7 +171,8 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
               <a :href="m.license[1]" :class="linkClass" target="_blank" rel="noopener">{{ m.license[0] }}</a>.</p>
             <p class="mt-4">
               {{ m.does }}
-              <template v-for="([n, id], i) in m.lessons" :key="id">{{ i ? ' and ' : '' }}<a :href="link('lab', id)" :class="linkClass">{{ i ? '' : m.lessons.length > 1 ? 'Lab lessons ' : 'Lab lesson ' }}{{ n }}</a></template>.
+              <template v-for="(id, i) in m.lessons" :key="id">{{ i ? ' and ' : 'the ' }}<a :href="link('lab', id)" :class="linkClass">{{ stepFor('lab', id)?.title }}</a></template>
+              {{ m.lessons.length > 1 ? 'labs' : 'lab' }}.
               {{ m.copy }}
             </p>
             <ul class="mt-4 grid gap-1.5">
@@ -222,7 +225,7 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
               <a :class="linkClass" href="licenses/huggingface-jinja-LICENSE.txt" target="_blank">template</a> libraries it uses</li>
             <li><a :class="linkClass" href="licenses/onnxruntime-LICENSE.txt" target="_blank">ONNX Runtime license</a> and its
               <a :class="linkClass" href="licenses/onnxruntime-ThirdPartyNotices.txt" target="_blank">third-party notices</a></li>
-            <li><a :class="linkClass" href="licenses/aslnow-LICENSE.txt" target="_blank">ASLNow! license</a>, for lesson 7's letter examples</li>
+            <li><a :class="linkClass" href="licenses/aslnow-LICENSE.txt" target="_blank">ASLNow! license</a>, for the letter examples in Reading sign language letters</li>
           </ul>
         </div>
         <div>
@@ -230,9 +233,9 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
           <p class="mt-4">
             The camera picture is processed in this page and never uploaded. MediaPipe also tries to send Google usage
             statistics, such as timings and browser version, but no pictures. This site blocks those requests: its security
-            policy only lets the page talk to the server it came from. The words you type in lesson 9 stay in the page too:
+            policy only lets the page talk to the server it came from. The words you type in Finding what you type stay in the page too:
             Transformers.js is set never to reach Hugging Face, and the model comes from this site. The signs you teach in
-            lesson 7 are saved in your browser only, as the numbers of each hand shape, never as pictures.
+            Reading sign language letters are saved in your browser only, as the numbers of each hand shape, never as pictures.
           </p>
         </div>
       </section>
