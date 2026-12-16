@@ -1,5 +1,6 @@
 // Deploy settings for Cloudflare Workers. Cloudflare's build runs
-// `npm run build` and then `npx wrangler deploy`, which reads this file.
+// `npm run build`, then `npx wrangler deploy` for main and
+// `npx wrangler preview` for every other branch, and both read this file.
 // Without it, Wrangler writes its own settings during every build.
 {
   "name": "learncv",
@@ -12,5 +13,9 @@
   },
   // Serve at learncv.<account>.workers.dev, and give each branch a preview address
   "workers_dev": true,
-  "preview_urls": true
+  "preview_urls": true,
+  // Settings for `wrangler preview`, which refuses to run without this block.
+  // Previews do not inherit production settings, but the site needs none
+  // beyond its assets, which come from the branch being previewed.
+  "previews": {}
 }
