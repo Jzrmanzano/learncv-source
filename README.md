@@ -1,20 +1,153 @@
+<div align="center">
+
+<img src="docs/logo.svg" width="56" height="56" alt="">
+
 # LearnCV
 
-An in-browser workshop for learning how computers see, laid out as a short course. It starts in the **Lab** with image basics: change a number and watch a picture (or your camera) change. The **Models** readings then explain how networks learn their own features and how the main model families relate, with interactive figures. Two of those families, object detection and hand tracking, each get a reading followed by labs that run a real model on your camera, including one that reads sign language letters and one that looks for whatever words you type. The order of the whole course lives in `src/curriculum.ts`.
+**Learn how computers see, by changing the numbers yourself.**
 
-Everything runs in the browser. Camera video never leaves the device, and the site's content security policy only lets the page talk to the server it came from.
+A short computer vision course that runs in your browser. It starts with a picture as a grid of numbers and works up to real models that find objects and track your hand, live on your camera.
 
-## Run it
+[**Open the course →**](https://learncv.jstarmanzano.workers.dev) &nbsp;·&nbsp; [Run it locally](#run-it-locally) &nbsp;·&nbsp; [How it fits together](#how-it-fits-together) &nbsp;·&nbsp; [Credits](#credits)
+
+<br>
+
+<img src="docs/hero.png" width="880" alt="The LearnCV home page: the title Learn how computers see, beside a pixelated picture of a circle, a square, a triangle and the letters CV, with a Block size slider">
+
+</div>
+
+## The course
+
+Thirteen steps in four units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
+
+| | Step | | What happens |
+| :-- | :-- | :-- | :-- |
+| **Unit 1** | **Image basics** | | *A picture as a grid of numbers, and the hand-written formulas that change it* |
+| 1.1 | [A picture is a grid of numbers](https://learncv.jstarmanzano.workers.dev/#/lab/pixels) | <kbd>Lab</kbd> | Every pixel is three numbers: red, green and blue |
+| 1.2 | [From color to grayscale](https://learncv.jstarmanzano.workers.dev/#/lab/grayscale) | <kbd>Lab</kbd> | Three numbers become one brightness |
+| 1.3 | [Threshold: making a decision](https://learncv.jstarmanzano.workers.dev/#/lab/threshold) | <kbd>Lab</kbd> | Brighter than a cut-off turns white, the rest black |
+| 1.4 | [Convolution: looking at neighbors](https://learncv.jstarmanzano.workers.dev/#/lab/convolution) | <kbd>Lab</kbd> | Slide a 3 × 3 grid of weights over every pixel |
+| 1.5 | [Finding edges](https://learncv.jstarmanzano.workers.dev/#/lab/edges) | <kbd>Lab</kbd> | Two Sobel kernels find where brightness changes |
+| **Unit 2** | **How networks see** | | *Networks that learn their own kernels, and the model families built on them* |
+| 2.1 | [From pixels to features](https://learncv.jstarmanzano.workers.dev/#/models/pixels-to-features) | <kbd>Read</kbd> | Kernels a network learns instead of being given |
+| 2.2 | [Model families](https://learncv.jstarmanzano.workers.dev/#/models/model-families) | <kbd>Read</kbd> | How CNN, ResNet, YOLO, U-Net and the rest are related |
+| **Unit 3** | **Object detection**, inside Model families | | *What is in the picture, and where* |
+| 3.1 | [Object detection](https://learncv.jstarmanzano.workers.dev/#/models/object-detection) | <kbd>Read</kbd> | Every cell guesses, weak guesses drop, duplicates go |
+| 3.2 | [Finding objects](https://learncv.jstarmanzano.workers.dev/#/lab/objects) | <kbd>Lab</kbd> | EfficientDet-Lite0 boxes 80 kinds of thing |
+| 3.3 | [Finding what you type](https://learncv.jstarmanzano.workers.dev/#/lab/words) | <kbd>Lab</kbd> | OWL-ViT looks for whatever words you type |
+| **Unit 4** | **Hand tracking**, inside Model families | | *A detector and a points model, working as a pair* |
+| 4.1 | [Hand tracking](https://learncv.jstarmanzano.workers.dev/#/models/hand-tracking) | <kbd>Read</kbd> | Why a hand takes two models, and how 21 points become a gesture |
+| 4.2 | [Tracking a hand](https://learncv.jstarmanzano.workers.dev/#/lab/hands) | <kbd>Lab</kbd> | MediaPipe places 21 points on your hand |
+| 4.3 | [Reading sign language letters](https://learncv.jstarmanzano.workers.dev/#/lab/signs) | <kbd>Lab</kbd> | Your hand, matched against 2,122 example hands |
+
+### Inside a step
+
+<img src="docs/lab.png" width="880" alt="The Convolution lab with the Outline kernel: the input picture, the outlined output, and the arithmetic for one pixel on the square's edge">
+
+**Lab: Convolution.** Pick the Outline kernel and point at a pixel on the square's edge. The readout shows the red values of its nine neighbors, the kernel, and the weighted sum: 633, clipped to 255.
+
+<img src="docs/reading.png" width="880" alt="The first figure of the Object detection reading: a drawn room with a person, a cup, a bottle, a picture and a chair, each with overlapping boxes proposed by a grid of cells">
+
+**Read: Object detection.** Each cell of a grid proposes boxes, each with a label and a score. The next two steps drop the weak boxes and remove the duplicates, the same steps a real detector takes.
+
+## Private by design
+
+- **Nothing is uploaded.** Every model runs in the page, so camera video and photos never leave the device.
+- **Nothing comes from anyone else.** Models, engines and fonts are served by the site itself, not by a CDN, Google or Hugging Face.
+- **The page can only talk to its own server.** Its content security policy (see `vite.config.ts`) enforces that. It also blocks the usage statistics MediaPipe 1.x tries to send to Google (timings and browser details, no images), which MediaPipe offers no setting to turn off.
+- **Your signs stay yours.** Signs you teach the sign language lesson are kept in your browser's storage.
+
+## Run it locally
+
+You need Node.js 20.19 or newer (Vite 8 asks for `^20.19.0 || >=22.12.0`).
 
 ```sh
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # type-check and build into dist/
+npm run dev       # starts at the address it prints, usually http://localhost:5173
+npm run build     # type-checks, then builds the site into dist/
+npm run preview   # serves dist/, to check the build
 ```
+
+Browsers only allow the camera on secure pages, and `localhost` counts as one.
+
+## How it fits together
+
+The order of the course lives in one file, `src/curriculum.ts`. Everything that shows the order reads from it.
+
+```mermaid
+flowchart LR
+  lessons["lessons.ts<br/>Lab lessons"] --> curriculum
+  models["models.ts<br/>readings"] --> curriculum
+  curriculum["curriculum.ts<br/>units, order, numbers"] --> home["Home<br/>syllabus"]
+  curriculum --> lab["Lab<br/>tabs"]
+  curriculum --> read["Models<br/>tabs"]
+  curriculum --> nav["Previous and<br/>Next links"]
+  classDef core fill:#d9f0ec,stroke:#0e7c70,color:#0f1729
+  class curriculum core
+```
+
+It also checks itself when the page loads. A lesson or reading left out of the course, a step listed twice, or a unit placed inside a reading that comes after it stops the page with an error that names the problem.
+
+```text
+src/
+├─ curriculum.ts     the course: units, order, step numbers, Previous and Next
+├─ lessons.ts        Lab lessons: text, sliders, and the formula for each pixel
+├─ models.ts         the readings; each one is a Vue file in pages/articles/
+├─ image.ts          pixel math shared by the formula lessons
+├─ vision.ts         loads the MediaPipe hand and object models
+├─ finder.ts         loads OWL-ViT through Transformers.js
+├─ signs.ts          the ASL example hands, and the signs you teach
+├─ router.ts         hash routes such as #/lab/edges
+├─ pages/            Home, Lab, Models and Credits
+└─ components/
+   ├─ course/        tabs, syllabus and Previous/Next, shared by Lab and Models
+   ├─ lab/           drawing and geometry for the Lab
+   └─ models/        the interactive figures in the readings
+public/models/       model files served with the site, with NOTICE.txt
+scripts/             rebuild the changed model files from their originals
+third_party/         license files the build copies into dist/licenses/
+```
+
+### Add a step
+
+1. **Write it.** A formula lesson is one entry in `LESSONS` in `src/lessons.ts`: a title, text, sliders and a `pixel()` function. A reading is a Vue file in `src/pages/articles/` plus an entry in `ARTICLES` in `src/models.ts`.
+2. **Place it.** Add `'lab:<name>'` or `'read:<slug>'` to a unit's `steps` in `PLAN` in `src/curriculum.ts`.
+
+The tabs, the syllabus, the step numbers and the Next links all follow.
+
+## Deploying
+
+Cloudflare Workers Builds deploys from GitHub, with the settings in `wrangler.jsonc`.
+
+| Branch | Cloudflare runs | Result |
+| :-- | :-- | :-- |
+| `main` | `npm run build`, then `npx wrangler deploy` | The live site |
+| any other, such as `dev` | `npm run build`, then `npx wrangler preview` | A preview address for that branch |
+
+Two limits shape the build:
+
+- **Cloudflare serves files of up to 25 MiB.** OWL-ViT's model is stored in five parts, and the build splits ONNX Runtime's engine (25.6 MiB) in two; the page joins both (see `vite.config.ts` and `src/finder.ts`). The build fails if any file in `dist/` is over 25 MiB.
+- **`onnxruntime-node` downloads GPU libraries it does not need.** It is a dependency of Transformers.js that the site never uses. The Cloudflare build sets the build variable `ONNXRUNTIME_NODE_INSTALL=skip` (in the dashboard, under Settings → Build) to stop the download.
 
 ## Credits
 
-LearnCV is built on other people's open work. The site's own Credits page (`#/credits`) lists the same.
+LearnCV is built on other people's open work. The site's own [Credits page](https://learncv.jstarmanzano.workers.dev/#/credits) lists the same.
+
+### Models and data
+
+| | By | License | Used in | Files here |
+| :-- | :-- | :-- | :-- | :-- |
+| [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker) | Google | Apache 2.0 | 4.2, 4.3 | Unchanged |
+| [EfficientDet-Lite0](https://developers.google.com/edge/mediapipe/solutions/vision/object_detector) | Google | Apache 2.0 | 3.2 | Unchanged |
+| [OWL-ViT (ViT-B/32)](https://huggingface.co/google/owlvit-base-patch32) | Google Research | Apache 2.0 | 3.3 | **Changed**: one step in 32-bit floats, split in five parts |
+| [ASLNow! fingerspelling](https://huggingface.co/datasets/sid220/asl-now-fingerspelling) | Sidney Trzepacz | MIT | 4.3 | **Changed**: reduced to the hand shapes the lesson compares |
+
+[`public/models/NOTICE.txt`](public/models/NOTICE.txt) gives the source, pinned revision and checksum of every file.
+
+<details>
+<summary><b>Sources, changes and papers</b></summary>
+
+<br>
 
 **Hand tracking model.** [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker) by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The model file in `public/models/` is included unchanged; see [`public/models/NOTICE.txt`](public/models/NOTICE.txt) for its source and checksum. Paper: Fan Zhang, Valentin Bazarevsky, Andrey Vakunov, Andrei Tkachenka, George Sung, Chuo-Ling Chang and Matthias Grundmann, *MediaPipe Hands: On-device Real-time Hand Tracking*, CVPR Workshop on Computer Vision for AR/VR, 2020 ([arXiv:2006.10214](https://arxiv.org/abs/2006.10214)).
 
@@ -24,8 +157,12 @@ LearnCV is built on other people's open work. The site's own Credits page (`#/cr
 
 **Word-searching model.** [OWL-ViT (ViT-B/32)](https://huggingface.co/google/owlvit-base-patch32) by Google Research, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); [its source code](https://github.com/google-research/scenic/tree/main/scenic/projects/owl_vit) is also Apache 2.0. The files in `public/models/owlvit-base-patch32/` come from [Xenova's ONNX conversion](https://huggingface.co/Xenova/owlvit-base-patch32/tree/b75f4e52949639c3bb0b96546ea4149482f6e7ef) at a pinned revision. The configuration and tokenizer files are unchanged. The model file is **changed**: one step that used 64-bit floats, which ONNX Runtime Web cannot run, now uses 32-bit floats, with identical results. It is also split into five parts, because Cloudflare serves files of up to 25 MiB. `scripts/owlvit-model.mjs` makes both changes from the original, and [`public/models/NOTICE.txt`](public/models/NOTICE.txt) lists the checksums. Paper: Matthias Minderer, Alexey Gritsenko, Austin Stone, Maxim Neumann et al., *Simple Open-Vocabulary Object Detection with Vision Transformers*, ECCV 2022 ([arXiv:2205.06230](https://arxiv.org/abs/2205.06230)).
 
+</details>
+
+### Libraries and fonts
+
 | Project | Owner | License | Used for |
-| --- | --- | --- | --- |
+| :-- | :-- | :-- | :-- |
 | [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | Google | Apache 2.0 | Running the hand and object models in the page |
 | [Transformers.js](https://github.com/huggingface/transformers.js) | Hugging Face | Apache 2.0 | Reading typed words and running OWL-ViT in the page |
 | [ONNX Runtime Web](https://onnxruntime.ai) | Microsoft | MIT | The engine under Transformers.js |
@@ -37,7 +174,3 @@ LearnCV is built on other people's open work. The site's own Credits page (`#/cr
 | [Fontsource](https://fontsource.org) | Fontsource contributors | MIT | Packaging the fonts |
 
 The build copies the license and notice files of MediaPipe, Transformers.js (with its tokenizer and Jinja libraries), ONNX Runtime and ASLNow! into `dist/licenses/`, as their licenses ask. The `onnxruntime-web` package ships without its own, so those come from `third_party/onnxruntime/`, and the ASLNow! license is in `third_party/aslnow/`.
-
-ONNX Runtime's engine (25.6 MiB) is also over Cloudflare's limit, so the build ships it in two parts that the page joins (see `vite.config.ts`). The build fails if any file in `dist/` is over 25 MiB. The Cloudflare build sets the build variable `ONNXRUNTIME_NODE_INSTALL=skip` (in the dashboard, under Settings → Build), which stops `onnxruntime-node`, a dependency of Transformers.js that the site never uses, from downloading GPU libraries.
-
-MediaPipe 1.x tries to send usage statistics (timings and browser details, no images) to Google, and offers no setting to turn this off. LearnCV blocks those requests with its content security policy (see `vite.config.ts`).

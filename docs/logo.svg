@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" width="64" height="64">
+  <!-- LearnCV's mark: a 3 × 3 kernel with its weights painted in viridis (src/components/LogoMark.vue) -->
+  <rect x="0" y="0" width="6.5" height="6.5" rx="1.2" fill="#440154"/>
+  <rect x="7.5" y="0" width="6.5" height="6.5" rx="1.2" fill="#3b528b"/>
+  <rect x="15" y="0" width="6.5" height="6.5" rx="1.2" fill="#21918c"/>
+  <rect x="0" y="7.5" width="6.5" height="6.5" rx="1.2" fill="#3b528b"/>
+  <rect x="7.5" y="7.5" width="6.5" height="6.5" rx="1.2" fill="#21918c"/>
+  <rect x="15" y="7.5" width="6.5" height="6.5" rx="1.2" fill="#5ec962"/>
+  <rect x="0" y="15" width="6.5" height="6.5" rx="1.2" fill="#21918c"/>
+  <rect x="7.5" y="15" width="6.5" height="6.5" rx="1.2" fill="#5ec962"/>
+  <rect x="15" y="15" width="6.5" height="6.5" rx="1.2" fill="#fde725"/>
+</svg>
