@@ -10,7 +10,6 @@ import { drawTag, useStage } from './lab/stage';
 import { CLASS_COLOR, LABEL_COLORS, tagInk, two } from './models/shared';
 
 const props = defineProps<{ params: Record<string, number>; stream: MediaStream | null }>();
-const emit = defineEmits<{ camera: [] }>();
 
 type Status = 'kept' | 'below' | 'cut';
 interface Shown extends Found { status: Status; rank: number }
@@ -194,17 +193,19 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section id="views" class="fig my-0" aria-label="Object detection">
+  <section id="views" class="fig lab-bench my-0" aria-label="Object detection">
     <LabStage :source="stage.source.value" :banner="banner" ask="Show the model some objects"
       ask-text="Turn on your camera, or open a photo of a room, a desk or a street."
       :device="deviceText('object model', detector, loadError)" :state="loadError ? 'error' : detector ? 'ready' : 'loading'"
-      :ms="stage.ms.value" :photo-error="stage.photoError.value" @camera="emit('camera')" @photo="stage.openPhoto">
+      :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
       <canvas ref="canvas" class="size-full object-contain" :class="visible.length ? 'cursor-pointer' : ''"
         role="img" :aria-label="kept.length ? `${headline}: ${kept.map(b => b.label).join(', ')}` : 'Camera or photo view'"
         @pointerdown="pick"></canvas>
     </LabStage>
+  </section>
 
-    <div class="grid gap-6 border-t border-line pt-5 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
+  <section class="fig lab-notes my-0" aria-label="What the object model found">
+    <div class="grid gap-6 @xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
       <div class="grid content-start gap-4">
         <p aria-live="polite">
           <strong class="block text-4xl leading-tight font-bold tracking-[-0.03em] [font-stretch:112%]">{{ headline }}</strong>
@@ -243,7 +244,7 @@ onMounted(async () => {
       </div>
     </div>
 
-    <div class="grid gap-5 border-t border-line pt-5 lg:grid-cols-2">
+    <div class="grid gap-5 border-t border-line pt-5 @2xl:grid-cols-2">
       <div>
         <h3 class="font-bold">Before the threshold</h3>
         <p class="mt-2 text-[0.95rem]">

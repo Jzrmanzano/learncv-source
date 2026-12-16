@@ -7,8 +7,6 @@ interface LessonBase {
   try: string;
   /** key: [label, min, max, start value] */
   sliders?: Record<string, [string, number, number, number]>;
-  /** The figure takes the page's full width, with the lesson text and sliders above it */
-  wide?: boolean;
 }
 
 /** A lesson that computes every output pixel with a formula */
@@ -155,8 +153,6 @@ export const LESSONS: Lesson[] = [
       k: ['Nearest examples that vote', 1, 15, 3],
       limit: ['Farthest that still votes, % of hand size', 5, 50, 20],
     },
-    // The camera, the letter chart and the message are used together, so they sit side by side
-    wide: true,
     model: 'signs',
   },
 ];
