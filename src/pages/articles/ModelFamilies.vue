@@ -55,7 +55,9 @@ const checks: Check[] = [
   <p>
     This is why training a model for a new job is not as hard as it sounds. The backbone is usually trained first on
     millions of photos, and it already knows edges, textures and shapes. A new head can then learn its job from a few
-    thousand labeled pictures. This is called transfer learning.
+    thousand labeled pictures. This is called transfer learning. The lab after this reading,
+    <a :href="link('lab', 'teach')">Teach it your own things</a>, goes further and keeps a backbone with no trained head
+    at all: a handful of your own examples does the head's job.
   </p>
 
   <h2>The family tree</h2>
@@ -71,12 +73,14 @@ const checks: Check[] = [
     YOLO show they are still competitive.
   </p>
 
-  <h2>Two heads, up close</h2>
+  <h2>Three heads, up close</h2>
   <p>
-    The next two readings each open up one head from the figure above, and each ends in labs where a real model runs
+    The next three readings each open up one head from the figure above, and each ends in labs where a real model runs
     on your camera. <a :href="link('models', 'object-detection')">Object detection</a> follows the Detect head from
-    feature maps to a clean list of boxes. <a :href="link('models', 'hand-tracking')">Hand tracking</a> then pairs a
-    detector with a Find points model, so it builds on the reading before it.
+    feature maps to a clean list of boxes. <a :href="link('models', 'segmentation')">Segmentation</a> trades each box for
+    a category on every pixel, and shows why its model shrinks the picture and grows it back.
+    <a :href="link('models', 'hand-tracking')">Hand tracking</a> then pairs a detector with a Find points model, so it
+    builds on Object detection.
   </p>
 
   <QuickCheck :items="checks" />

@@ -3,6 +3,7 @@ import Detection from './pages/articles/Detection.vue';
 import HandTracking from './pages/articles/HandTracking.vue';
 import ModelFamilies from './pages/articles/ModelFamilies.vue';
 import PixelsToFeatures from './pages/articles/PixelsToFeatures.vue';
+import Segmentation from './pages/articles/Segmentation.vue';
 
 export interface Article {
   slug: string;
@@ -39,6 +40,14 @@ export const ARTICLES: Article[] = [
     lede: 'A classifier answers "what is in this picture?" with one label. A detector answers "what is here, and where?" with a list of boxes, each with a label and a confidence score.',
     io: { input: 'Image, 640 × 640 × 3', output: 'Boxes, each with a label and a score', inside: 'Backbone, prediction head, non-max suppression' },
     body: Detection,
+  },
+  {
+    slug: 'segmentation',
+    title: 'Segmentation',
+    summary: 'How a model labels every pixel instead of drawing a box, and why it shrinks the picture and grows it back.',
+    lede: 'A detector draws a box around each thing. A segmentation model decides, for every pixel, which thing that pixel belongs to. The answer is a mask: the exact shape of each thing, not a rectangle around it.',
+    io: { input: 'Image, 256 × 256 × 3', output: 'A score for every pixel, for each category', inside: 'Encoder that shrinks, decoder that grows back' },
+    body: Segmentation,
   },
   {
     slug: 'hand-tracking',

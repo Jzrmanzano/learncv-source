@@ -1,4 +1,4 @@
-import { at, clamp, convolve, gray, near, type RGB } from './image';
+import { at, clamp, convolve, erodeDilate, gray, H, hue, hueGap, near, W, type RGB } from './image';
 
 interface LessonBase {
   name: string;
@@ -9,16 +9,20 @@ interface LessonBase {
   sliders?: Record<string, [string, number, number, number]>;
 }
 
-/** A lesson that computes every output pixel with a formula */
+/**
+ * A lesson that computes every output pixel with a formula. `before` is an
+ * earlier frame, for a lesson that sets `frames`: how many frames back it looks.
+ */
 export interface PixelLesson extends LessonBase {
   kernel?: boolean;
-  pixel(d: Uint8ClampedArray, x: number, y: number, p: Record<string, number>, k: number[]): RGB;
-  explain(d: Uint8ClampedArray, x: number, y: number, p: Record<string, number>, out: RGB, k: number[]): string;
+  frames?: (p: Record<string, number>) => number;
+  pixel(d: Uint8ClampedArray, x: number, y: number, p: Record<string, number>, k: number[], before?: Uint8ClampedArray): RGB;
+  explain(d: Uint8ClampedArray, x: number, y: number, p: Record<string, number>, out: RGB, k: number[], before?: Uint8ClampedArray): string;
 }
 
 /** A lesson where a trained model reads the picture instead of a formula */
 export interface ModelLesson extends LessonBase {
-  model: 'hands' | 'signs' | 'objects' | 'words';
+  model: 'hands' | 'signs' | 'objects' | 'words' | 'people' | 'cutouts' | 'teach';
 }
 
 export type Lesson = PixelLesson | ModelLesson;
@@ -30,6 +34,25 @@ const SOBEL_X = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
 const SOBEL_Y = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
 const fmt = (n: number) => String(Math.round(n)).padStart(4);
 const grid = (fn: (i: number, j: number) => string) => [-1, 0, 1].map(j => [-1, 0, 1].map(i => fn(i, j)).join(' ')).join('\n');
+
+// Colors for what a step changed, from the readings' diverging scale: orange taken away, blue added
+const REMOVED: RGB = [224, 98, 16];
+const ADDED: RGB = [33, 102, 172];
+
+/** Whether the Color lesson keeps a pixel: colorful enough, and its hue near the one picked */
+const keepsHue = (c: ReturnType<typeof hue>, p: Record<string, number>) =>
+  (c.c / 255) * 100 >= p.color && hueGap(c.h, p.hue) <= p.width;
+
+/** The hue formula for whichever of red, green and blue is largest, with this pixel's numbers in it */
+function hueSum(r: number, g: number, b: number) {
+  const c = hue(r, g, b);
+  if (!c.c) return 'red, green and blue are equal: a gray has no hue';
+  const [a, z, plus] = c.top === 'red' ? [g, b, 0] : c.top === 'green' ? [b, r, 120] : [r, g, 240];
+  const names = c.top === 'red' ? '(green − blue)' : c.top === 'green' ? '(blue − red)' : '(red − green)';
+  const wrap = c.top === 'red' && a < z ? ' + 360' : plus ? ` + ${plus}` : '';
+  return `${c.top} is largest, so hue = 60 × ${names} ÷ ${c.c}${plus ? ` + ${plus}` : ''}\n` +
+    `    = 60 × (${a} − ${z}) ÷ ${c.c}${wrap} = ${Math.round(c.h)}°`;
+}
 
 
 export const KERNELS: Record<string, number[]> = {
@@ -82,6 +105,32 @@ export const LESSONS: Lesson[] = [
     },
   },
   {
+    name: 'Color',
+    title: 'Picking by color',
+    text: 'Brightness cannot tell red from green: the two can be equally bright. Hue can. It is a color\'s angle on the color wheel, 0° red, 120° green, 240° blue, however light or dark the color is. Keep the pixels whose hue is near the one you pick and you have separated a thing by its color, with no model at all.',
+    try: 'Keep red, then slide the hue to 145 for the green square and 220 for the blue triangle. Set the colorfulness to 0: the paper and the letters join in, because a gray has no real hue. Then turn on the camera, hold up something brightly colored and find its hue. Red sits at both ends of the wheel, so 350° is as red as 0°.',
+    sliders: {
+      hue: ['Hue to keep, degrees', 0, 359, 0],
+      width: ['How far from it, ± degrees', 5, 90, 20],
+      color: ['Lowest colorfulness, %', 0, 100, 25],
+    },
+    pixel: (d, x, y, p) => {
+      const i = at(x, y);
+      if (keepsHue(hue(d[i], d[i + 1], d[i + 2]), p)) return [d[i], d[i + 1], d[i + 2]];
+      const v = clamp(166 + gray(d, i) * 0.35); // the rest fades to light gray, so what is kept stands out
+      return [v, v, v];
+    },
+    explain: (d, x, y, p) => {
+      const i = at(x, y), [r, g, b] = [d[i], d[i + 1], d[i + 2]], c = hue(r, g, b);
+      const pct = Math.round((c.c / 255) * 100), gap = Math.round(hueGap(c.h, p.hue));
+      const colorful = pct >= p.color, near = gap <= p.width;
+      const verdict = !colorful
+        ? `${pct}% < ${p.color}%: too gray for its hue to count\n->  faded`
+        : `${pct}% ≥ ${p.color}%, and ${Math.round(c.h)}° is ${gap}° from ${p.hue}°, ${near ? 'within' : 'outside'} ±${p.width}\n->  ${near ? 'kept' : 'faded'}`;
+      return `red ${r}   green ${g}   blue ${b}\ncolorfulness = ${c.max} − ${c.min} = ${c.c}, ${pct}% of 255\n${hueSum(r, g, b)}\n\n${verdict}`;
+    },
+  },
+  {
     name: 'Convolution',
     title: 'Convolution: looking at neighbors',
     text: 'A kernel is a small grid of weights. Slide it over every pixel, multiply each neighbor by its weight, and add the results. Neural networks for images are built from this same step.',
@@ -111,6 +160,69 @@ export const LESSONS: Lesson[] = [
     },
   },
   {
+    name: 'Erode',
+    title: 'Erode and dilate: cleaning a mask',
+    text: 'A threshold leaves specks and holes. Erode looks at the same 3 × 3 neighbors as convolution, but instead of a weighted sum it takes the smallest: a pixel stays white only if all nine are white. Dilate takes the largest. Here the dark shapes are the white part of the mask, and a few pixels are flipped at random, as camera noise would.',
+    try: 'Set Erode to 1: the white specks vanish, but every shape loses a pixel all round, and orange shows what went. Then Dilate 1 grows the shapes back, and the specks stay gone, because nothing is left of them to grow. This pair is called opening. The black holes inside the shapes come back too: filling them takes the other order, dilate first, called closing.',
+    sliders: {
+      t: ['Darker than this counts', 0, 255, 128],
+      specks: ['Specks, % of pixels', 0, 20, 3],
+      erode: ['Erode, times', 0, 3, 0],
+      dilate: ['Then dilate, times', 0, 3, 0],
+    },
+    pixel: (d, x, y, p) => {
+      const s = erodeDilate(d, p.t, p.specks / 100, p.erode, p.dilate), i = y * W + x;
+      if (s.raw[i] === s.out[i]) return s.out[i] ? [255, 255, 255] : [0, 0, 0];
+      return s.out[i] ? ADDED : REMOVED;
+    },
+    explain: (d, x, y, p) => {
+      const s = erodeDilate(d, p.t, p.specks / 100, p.erode, p.dilate), i = y * W + x;
+      const at3 = (m: Uint8Array) => (dx: number, dy: number) => String(m[Math.max(0, Math.min(H - 1, y + dy)) * W + Math.max(0, Math.min(W - 1, x + dx))]);
+      const side = (n: number) => `${2 * n + 1} × ${2 * n + 1}`;
+      const lines = [`mask around (${x}, ${y}), 1 is white:\n${grid(at3(s.raw))}`];
+      if (p.erode) lines.push(`erode ${p.erode}: smallest of the ${side(p.erode)}  ->  ${s.eroded[i]}`);
+      if (p.dilate) lines.push(`dilate ${p.dilate}: largest of the ${side(p.dilate)}${p.erode ? ' after eroding' : ''}  ->  ${s.out[i]}`);
+      const was = s.raw[i], now = s.out[i];
+      lines.push(was === now ? `->  ${now ? 'white' : 'black'}, as before` : now ? '->  white, filled in (blue)' : '->  black, taken away (orange)');
+      return lines.join('\n');
+    },
+  },
+  {
+    name: 'Motion',
+    title: 'Spotting motion',
+    text: 'Every lesson so far looked at one picture. To find what moved, compare two: take each pixel\'s brightness a few frames ago away from its brightness now. A still pixel gives almost 0 and a moving edge a large number, and a threshold decides which count. Without the camera, a ball crosses the sample picture.',
+    try: 'Watch the ball: only its front and back light up. Its middle stays dark, because a plain color sliding over itself does not change. Set Frames apart to 10: once the ball moves more than its own width between the two frames, you see it twice, where it is and where it was. With the camera, hold still and raise the smallest change until the camera\'s own flicker is gone, then wave.',
+    sliders: {
+      t: ['Smallest change that counts', 0, 255, 25],
+      gap: ['Frames apart', 1, 15, 2],
+    },
+    frames: p => p.gap,
+    pixel: (d, x, y, p, _k, before) => {
+      const i = at(x, y), now = Math.round(gray(d, i));
+      if (before && Math.abs(now - Math.round(gray(before, i))) >= p.t) return REMOVED;
+      const v = clamp(110 + now * 0.45); // the picture itself, faded
+      return [v, v, v];
+    },
+    explain: (d, x, y, p, _o, _k, before) => {
+      const i = at(x, y), now = Math.round(gray(d, i));
+      if (!before) return `brightness now ${now}\nWaiting for a frame ${p.gap} back to compare with.`;
+      const then = Math.round(gray(before, i)), change = Math.abs(now - then);
+      return `brightness now ${now}\nbrightness ${p.gap} ${p.gap === 1 ? 'frame' : 'frames'} ago ${then}\n` +
+        `change = |${now} − ${then}| = ${change}\n${change} ${change >= p.t ? '≥' : '<'} ${p.t}  ->  ${change >= p.t ? 'moved' : 'still'}`;
+    },
+  },
+  {
+    name: 'Teach',
+    title: 'Teach it your own things',
+    text: 'A backbone without a head. MobileNetV3, trained on ImageNet photos, turns every camera frame into 1,024 numbers, its features, and names nothing. You show it a few examples of your own things, and each new frame gets the name of the examples whose numbers are most like its own. There is no training to wait for.',
+    try: 'Teach it two things, such as a mug and a pen, then a third called Nothing, with neither in view. Move the mug around the picture and turn it: does the guess hold? Then switch Compare by to Pixels, the same 1,024-number arithmetic on the picture itself, and move the mug again. Watch the map: which way keeps your things in separate clusters?',
+    sliders: {
+      k: ['Nearest examples that vote', 1, 9, 3],
+      floor: ['Lowest similarity that still votes, %', 0, 100, 50],
+    },
+    model: 'teach',
+  },
+  {
     name: 'Objects',
     title: 'Finding objects',
     text: 'No formula this time. A trained model, EfficientDet-Lite0, looks at the whole picture once and returns boxes, each with one of 80 labels and a score. The Object detection article shows the steps inside. Here you set the threshold that decides which boxes count.',
@@ -131,6 +243,27 @@ export const LESSONS: Lesson[] = [
       overlap: ['Overlap that makes a duplicate, %', 10, 100, 30],
     },
     model: 'words',
+  },
+  {
+    name: 'People',
+    title: 'Cutting out a person',
+    text: 'A segmentation model gives every pixel a score: how sure it is that the pixel is part of a person. This one, Google\'s person segmenter, is a 250 KB file and runs on every camera frame. A score is not yet a decision. As in the Threshold lesson, you choose the cut-off.',
+    try: 'Pick Scores to see the model\'s own answer: white is sure, black is sure not, and the green line is your threshold. Spread your fingers and tap between them. Then go back to Cut out and slide the threshold from 50 to 95: which parts of you go first? Raise Edge softness to fade the cut instead of snapping it.',
+    sliders: {
+      score: ['Lowest score that counts as person, %', 1, 99, 50],
+      soft: ['Edge softness, %', 0, 25, 0],
+    },
+    model: 'people',
+  },
+  {
+    name: 'Cutouts',
+    title: 'Cutting out what you tap',
+    text: 'The person segmenter knows one category. MagicTouch knows none: it cuts out whatever you tap, such as a cup, a plant or a shoe. It works in two parts: a large encoder reads the picture, then a small decoder turns your taps into a mask.',
+    try: 'Open a photo and tap one thing. Drag a Keep stroke over a part it missed, then a Remove stroke over a part it took by mistake. Watch the box\'s numbers: the dashed box is what a detector would give. Then switch to Cut out and lower the threshold until the edges grow ragged.',
+    sliders: {
+      score: ['Lowest score to keep, %', 1, 99, 50],
+    },
+    model: 'cutouts',
   },
   {
     name: 'Hands',

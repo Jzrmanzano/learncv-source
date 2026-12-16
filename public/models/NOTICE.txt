@@ -118,3 +118,85 @@ scripts/asl-letters.mjs makes both from the dataset.
 
 Source code of ASLNow!, the app that recorded the hands (MIT):
 https://github.com/sid220/asl-now
+
+
+selfie_segmenter.tflite
+
+MediaPipe Selfie Segmentation (the square, 256 x 256 model), float16
+Copyright Google LLC. Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+The full license text ships with the site as licenses/mediapipe-LICENSE.txt.
+
+The file is included unchanged, as downloaded from Google:
+https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite
+Last modified: 7 May 2023
+SHA-256: 191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b
+Size: 249,537 bytes
+The same file is published at
+https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Square
+
+Google's guide to the model:
+https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter
+
+Model card (Tingbo Hou, Siargey Pisarchyk, Karthik Raveendran; May 2021):
+https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf
+
+
+magic-touch/
+
+MediaPipe Interactive Segmenter, MagicTouch version 2, int8
+Copyright Google LLC. Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+The full license text ships with the site as licenses/mediapipe-LICENSE.txt.
+
+Downloaded from Google:
+https://storage.googleapis.com/mediapipe-models/interactive_segmenter_v2/magic_touch/int8/1/interactive_segmentation.task
+Last modified: 11 June 2026
+SHA-256: 38431bc66b883404e8397f74c3579404315b9b52b04a46c6346fe906a7309b03
+Size: 30,525,312 bytes
+The same file is published at
+https://huggingface.co/litert-community/MediaPipe-InteractiveSegmenter-MagicTouch
+
+The file is unchanged, but it is larger than the 25 MiB the site can serve as
+one file, so it is stored cut into interactive_segmentation.task.part-1
+(25,165,824 bytes) and part-2 (5,359,488 bytes). The page joins them and checks
+the result against the size above; the list of parts is in
+interactive_segmentation.task.parts.json. scripts/magic-touch.mjs makes the
+parts from the downloaded file and refuses a file with a different checksum.
+Inside, the file is a bundle of an encoder (28,256,696 bytes) and a decoder
+(2,268,000 bytes).
+
+Google's guide to the model:
+https://developers.google.com/edge/mediapipe/solutions/vision/interactive_segmenter
+
+Model card, for version 1 (Valentin Bazarevsky, Ben Hahn; March 2023):
+https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MagicTouch.pdf
+
+
+mobilenet_v3_small.tflite
+
+MediaPipe Image Embedder, MobileNet-V3 (small), float32, version 1
+Copyright Google LLC. Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+The full license text ships with the site as licenses/mediapipe-LICENSE.txt.
+Google publishes the model under this license at
+https://huggingface.co/litert-community/MediaPipe-ImageEmbedder-MobileNet-V3-Small
+
+The file is included unchanged, as downloaded from Google:
+https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/1/mobilenet_v3_small.tflite
+Last modified: 26 April 2023
+SHA-256: bbbb4c51a55a53905af1daec995ca1aae355046f8839bb8c9f5ce9271394bc40
+Size: 4,117,670 bytes
+The same checksum is published for the file at the Hugging Face address above.
+
+Google's guide to the model:
+https://developers.google.com/edge/mediapipe/solutions/vision/image_embedder
+
+Trained on ImageNet (https://www.image-net.org). Paper:
+Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, Li Fei-Fei. "ImageNet: A
+Large-Scale Hierarchical Image Database." CVPR 2009.
+
+Paper:
+Andrew Howard, Mark Sandler, Grace Chu, Liang-Chieh Chen, Bo Chen, Mingxing Tan,
+Weijun Wang, Yukun Zhu, Ruoming Pang, Vijay Vasudevan, Quoc V. Le, Hartwig Adam.
+"Searching for MobileNetV3." ICCV 2019. https://arxiv.org/abs/1905.02244

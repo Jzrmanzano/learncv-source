@@ -20,7 +20,7 @@ const groups: { title: string; items: Credit[] }[] = [
     items: [
       {
         name: 'MediaPipe Tasks Vision', href: 'https://github.com/google-ai-edge/mediapipe', owner: 'Google',
-        license: 'Apache 2.0', licenseHref: APACHE, use: 'Runs the hand and object models inside the page.',
+        license: 'Apache 2.0', licenseHref: APACHE, use: 'Runs the embedding, hand, object and segmentation models inside the page.',
       },
       {
         name: 'Transformers.js', href: 'https://github.com/huggingface/transformers.js', owner: 'Hugging Face',
@@ -78,10 +78,13 @@ interface ModelCredit {
   copy: string;
   /** [link text, address, text after the link] */
   links: [string, string, string][];
-  /** The paper behind it, or for work without one, the project it came from */
+  /** The paper behind it, or for work without one, the project or model card it came from */
   paper?: { authors: string; title: string; venue: string; arxiv: string };
   project?: { who: string; what: string; href: string; linkText: string };
+  card?: { authors: string; title: string; date: string; href: string };
 }
+
+const CARD_BASE = 'https://storage.googleapis.com/mediapipe-assets/';
 
 const models: ModelCredit[] = [
   {
@@ -115,6 +118,20 @@ const models: ModelCredit[] = [
     },
   },
   {
+    name: 'MobileNetV3 Small image embedder', by: 'Google', does: 'Packaged for MediaPipe\'s Image Embedder, it turns each picture into the 1,024 numbers compared in', lessons: ['teach'], copy: UNCHANGED,
+    license: APACHE_LICENSE,
+    links: [
+      ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/image_embedder', ''],
+      ['Where Google publishes it', 'https://huggingface.co/litert-community/MediaPipe-ImageEmbedder-MobileNet-V3-Small', ', under the Apache License 2.0'],
+      ['ImageNet', 'https://www.image-net.org', ', the photos it learned from (Deng et al., CVPR 2009)'],
+      ['Where this copy came from', 'models/NOTICE.txt', ', with its checksum'],
+    ],
+    paper: {
+      authors: 'Andrew Howard, Mark Sandler, Grace Chu, Liang-Chieh Chen, Bo Chen, Mingxing Tan, et al.', title: 'Searching for MobileNetV3.',
+      venue: 'ICCV 2019.', arxiv: '1905.02244',
+    },
+  },
+  {
     name: 'EfficientDet-Lite0', by: 'Google', does: 'Packaged for MediaPipe\'s Object Detector, it finds and names the objects in', lessons: ['objects'], copy: UNCHANGED,
     license: APACHE_LICENSE,
     links: [
@@ -126,6 +143,34 @@ const models: ModelCredit[] = [
     paper: {
       authors: 'Mingxing Tan, Ruoming Pang and Quoc V. Le.', title: 'EfficientDet: Scalable and Efficient Object Detection.',
       venue: 'CVPR 2020.', arxiv: '1911.09070',
+    },
+  },
+  {
+    name: 'MediaPipe Selfie Segmentation', by: 'Google', does: 'It gives every pixel a score for how likely it is part of a person, in', lessons: ['people'], copy: UNCHANGED,
+    license: APACHE_LICENSE,
+    links: [
+      ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter', ''],
+      ['Model card', `${CARD_BASE}Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf`, ', with its intended uses, limits and fairness results'],
+      ['Where this copy came from', 'models/NOTICE.txt', ', with its checksum'],
+    ],
+    card: {
+      authors: 'Tingbo Hou, Siargey Pisarchyk and Karthik Raveendran.', title: 'Model Card: MediaPipe Selfie Segmentation.', date: 'Google, May 2021.',
+      href: `${CARD_BASE}Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf`,
+    },
+  },
+  {
+    name: 'MediaPipe MagicTouch, version 2', by: 'Google', does: 'Packaged for MediaPipe\'s Interactive Segmenter, it cuts out whatever you mark in', lessons: ['cutouts'],
+    license: APACHE_LICENSE,
+    copy: 'The model file is included unchanged, as Google publishes it. It is 30.5 MB, more than the site can serve as one file, ' +
+      'so it is stored in two parts that the page joins back into the original.',
+    links: [
+      ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/interactive_segmenter', ''],
+      ['Model card', `${CARD_BASE}Model%20Card%20MagicTouch.pdf`, ', for version 1, with its intended uses, limits and fairness results'],
+      ['Where this copy came from', 'models/NOTICE.txt', ', with its checksum and parts'],
+    ],
+    card: {
+      authors: 'Valentin Bazarevsky and Ben Hahn.', title: 'Model Card: MagicTouch.', date: 'Google, March 2023. It describes version 1.',
+      href: `${CARD_BASE}Model%20Card%20MagicTouch.pdf`,
     },
   },
   {
@@ -193,6 +238,13 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
             </blockquote>
             <a class="mt-3 inline-block font-mono text-sm" :class="linkClass" :href="`https://arxiv.org/abs/${m.paper.arxiv}`" target="_blank" rel="noopener">arXiv:{{ m.paper.arxiv }}</a>
           </figure>
+          <figure v-else-if="m.card" class="well p-5">
+            <figcaption class="text-sm font-semibold text-ink-soft">No paper: the model card says how it was made and tested</figcaption>
+            <blockquote class="mt-2 text-[0.95rem] leading-relaxed">
+              {{ m.card.authors }} <cite class="font-semibold not-italic">{{ m.card.title }}</cite> {{ m.card.date }}
+            </blockquote>
+            <a class="mt-3 inline-block font-mono text-sm" :class="linkClass" :href="m.card.href" target="_blank" rel="noopener">Model card (PDF)</a>
+          </figure>
         </div>
       </section>
 
@@ -231,9 +283,10 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
         <div>
           <h2 class="text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">Privacy</h2>
           <p class="mt-4">
-            The camera picture is processed in this page and never uploaded. MediaPipe also tries to send Google usage
+            The camera picture and any photo you open are processed in this page and never uploaded. MediaPipe also tries to send Google usage
             statistics, such as timings and browser version, but no pictures. This site blocks those requests: its security
-            policy only lets the page talk to the server it came from. The words you type in Finding what you type stay in the page too:
+            policy only lets the page talk to the server it came from. The things you teach in Teach it your own things stay in
+            the page and are forgotten when you leave it. The words you type in Finding what you type stay in the page too:
             Transformers.js is set never to reach Hugging Face, and the model comes from this site. The signs you teach in
             Reading sign language letters are saved in your browser only, as the numbers of each hand shape, never as pictures.
           </p>

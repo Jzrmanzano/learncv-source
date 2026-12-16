@@ -22,13 +22,13 @@ const PLAN: UnitPlan[] = [
     id: 'basics',
     title: 'Image basics',
     summary: 'A picture as a grid of numbers, and the hand-written formulas that change it. No trained model yet.',
-    steps: ['lab:pixels', 'lab:grayscale', 'lab:threshold', 'lab:convolution', 'lab:edges'],
+    steps: ['lab:pixels', 'lab:grayscale', 'lab:threshold', 'lab:color', 'lab:convolution', 'lab:edges', 'lab:erode', 'lab:motion'],
   },
   {
     id: 'networks',
     title: 'How networks see',
-    summary: 'Networks that learn their own kernels, and the families of models built on top of them.',
-    steps: ['read:pixels-to-features', 'read:model-families'],
+    summary: 'Networks that learn their own kernels, the families of models built on top of them, and a backbone you can teach in seconds.',
+    steps: ['read:pixels-to-features', 'read:model-families', 'lab:teach'],
   },
   {
     id: 'detection',
@@ -36,6 +36,13 @@ const PLAN: UnitPlan[] = [
     under: 'model-families',
     summary: 'The Detect head up close: what is in the picture, and where.',
     steps: ['read:object-detection', 'lab:objects', 'lab:words'],
+  },
+  {
+    id: 'segmentation',
+    title: 'Segmentation',
+    under: 'model-families',
+    summary: 'The Segment head up close: a category for every pixel instead of a box around each thing.',
+    steps: ['read:segmentation', 'lab:people', 'lab:cutouts'],
   },
   {
     id: 'hands',

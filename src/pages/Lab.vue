@@ -5,10 +5,13 @@ import CourseNav from '../components/course/CourseNav.vue';
 import StepTabs, { type StepGroup } from '../components/course/StepTabs.vue';
 import FinderLab from '../components/FinderLab.vue';
 import HandLab from '../components/HandLab.vue';
+import CutoutLab from '../components/CutoutLab.vue';
 import ImageViews from '../components/ImageViews.vue';
 import KernelEditor from '../components/KernelEditor.vue';
 import ObjectLab from '../components/ObjectLab.vue';
+import PersonLab from '../components/PersonLab.vue';
 import SignLab from '../components/SignLab.vue';
+import TeachLab from '../components/TeachLab.vue';
 import { stepFor, UNITS, unitPath } from '../curriculum';
 import { isPixelLesson, KERNELS, lessonSlug, LESSONS, type Lesson } from '../lessons';
 import { link, route } from '../router';
@@ -31,10 +34,15 @@ const kernel = ref([...KERNELS['Do nothing']]);
 // Lessons that link to the article explaining what happens underneath
 const further: Record<string, [string, string, string]> = {
   Convolution: ['Want to know how a network learns these numbers itself?', 'pixels-to-features', 'Read how kernels become features.'],
+  Color: ['A model can learn a mask too, from far more than color.', 'segmentation', 'Read how segmentation works.'],
+  Erode: ['The largest of a neighborhood is also how networks shrink their maps.', 'pixels-to-features', 'Read about pooling in networks.'],
+  Teach: ['The 1,024 numbers are what a backbone hands to its head.', 'model-families', 'Read how backbones and heads fit together.'],
   Hands: ['Want to see what happens inside the model?', 'hand-tracking', 'Read how hand tracking works.'],
   Signs: ['Its 21 points come from the hand model in Tracking a hand.', 'hand-tracking', 'Read how hand tracking works.'],
   Objects: ['Want to step through what a detector does?', 'object-detection', 'Read how object detection works.'],
   Words: ['Thresholds, overlap and duplicates work as in any detector.', 'object-detection', 'Read how object detection works.'],
+  People: ['Want to see how a model scores every pixel?', 'segmentation', 'Read how segmentation works.'],
+  Cutouts: ['A mask is graded and thresholded like any other.', 'segmentation', 'Read how segmentation works.'],
 };
 
 watch(lesson, l => (params.value = startValues(l)));
@@ -47,7 +55,7 @@ onUnmounted(stopCamera);
   <main>
     <section class="plot-paper border-b border-line">
       <div class="mx-auto max-w-6xl px-5 pt-10 pb-8">
-        <h1 class="text-[clamp(2.5rem,5.5vw,4rem)] leading-none font-bold tracking-[-0.04em]">Lab</h1>
+        <h1 class="text-[clamp(2.5rem,5.5vw,4rem)] leading-none font-bold tracking-[-0.04em]">Laboratory</h1>
         <p class="mt-4 max-w-xl text-lg text-ink-soft">
           Change a number, watch the picture change. Point at any pixel in the output to see the arithmetic behind it.
         </p>
@@ -87,6 +95,9 @@ onUnmounted(stopCamera);
       <HandLab v-else-if="modelLesson === 'hands'" :params="params" :stream="stream" />
       <SignLab v-else-if="modelLesson === 'signs'" :params="params" :stream="stream" />
       <ObjectLab v-else-if="modelLesson === 'objects'" :params="params" :stream="stream" />
+      <PersonLab v-else-if="modelLesson === 'people'" :params="params" :stream="stream" />
+      <CutoutLab v-else-if="modelLesson === 'cutouts'" :params="params" :stream="stream" />
+      <TeachLab v-else-if="modelLesson === 'teach'" :params="params" :stream="stream" />
       <FinderLab v-else :params="params" :stream="stream" />
     </div>
     <div class="mx-auto max-w-6xl px-5 pt-8 pb-16">
