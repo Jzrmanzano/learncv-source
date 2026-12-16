@@ -78,12 +78,13 @@ const checks: Check[] = [
   </p>
   <LayerStack />
 
-  <h2>Why this matters for detection and tracking</h2>
+  <h2>Why this matters for detection, segmentation and tracking</h2>
   <p>
     Object detectors and hand trackers reuse this idea. They keep the stack of layers, called the backbone, and
-    replace the final "which category" step with something else: boxes with scores for detection, or coordinates
-    of 21 points for a hand. <a :href="link('models', 'model-families')">Model families</a>, next, lines up the heads
-    they put on top, and the two readings inside it take a detector and a hand tracker apart.
+    replace the final "which category" step with something else: boxes with scores for detection, a category for
+    every pixel for segmentation, or coordinates of 21 points for a hand. <a :href="link('models', 'model-families')">Model families</a>,
+    next, lines up the heads they put on top, and the three readings inside it take a detector, a segmenter and a hand
+    tracker apart.
   </p>
 
   <QuickCheck :items="checks" />

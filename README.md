@@ -18,7 +18,7 @@ A short computer vision course that runs in your browser. It starts with a pictu
 
 ## The course
 
-Thirteen steps in four units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
+Twenty steps in five units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
 
 | | Step | | What happens |
 | :-- | :-- | :-- | :-- |
@@ -26,19 +26,27 @@ Thirteen steps in four units, taken in order. <kbd>Lab</kbd> steps run on your c
 | 1.1 | [A picture is a grid of numbers](https://learncv.jstarmanzano.workers.dev/#/lab/pixels) | <kbd>Lab</kbd> | Every pixel is three numbers: red, green and blue |
 | 1.2 | [From color to grayscale](https://learncv.jstarmanzano.workers.dev/#/lab/grayscale) | <kbd>Lab</kbd> | Three numbers become one brightness |
 | 1.3 | [Threshold: making a decision](https://learncv.jstarmanzano.workers.dev/#/lab/threshold) | <kbd>Lab</kbd> | Brighter than a cut-off turns white, the rest black |
-| 1.4 | [Convolution: looking at neighbors](https://learncv.jstarmanzano.workers.dev/#/lab/convolution) | <kbd>Lab</kbd> | Slide a 3 × 3 grid of weights over every pixel |
-| 1.5 | [Finding edges](https://learncv.jstarmanzano.workers.dev/#/lab/edges) | <kbd>Lab</kbd> | Two Sobel kernels find where brightness changes |
-| **Unit 2** | **How networks see** | | *Networks that learn their own kernels, and the model families built on them* |
+| 1.4 | [Picking by color](https://learncv.jstarmanzano.workers.dev/#/lab/color) | <kbd>Lab</kbd> | Keep the pixels whose hue, their angle on the color wheel, is near the one you pick |
+| 1.5 | [Convolution: looking at neighbors](https://learncv.jstarmanzano.workers.dev/#/lab/convolution) | <kbd>Lab</kbd> | Slide a 3 × 3 grid of weights over every pixel |
+| 1.6 | [Finding edges](https://learncv.jstarmanzano.workers.dev/#/lab/edges) | <kbd>Lab</kbd> | Two Sobel kernels find where brightness changes |
+| 1.7 | [Erode and dilate: cleaning a mask](https://learncv.jstarmanzano.workers.dev/#/lab/erode) | <kbd>Lab</kbd> | The smallest or largest of the 3 × 3 neighbors, to remove specks and fill holes |
+| 1.8 | [Spotting motion](https://learncv.jstarmanzano.workers.dev/#/lab/motion) | <kbd>Lab</kbd> | Each pixel's change since a few frames ago, then a threshold |
+| **Unit 2** | **How networks see** | | *Networks that learn their own kernels, the model families built on them, and a backbone you can teach* |
 | 2.1 | [From pixels to features](https://learncv.jstarmanzano.workers.dev/#/models/pixels-to-features) | <kbd>Read</kbd> | Kernels a network learns instead of being given |
 | 2.2 | [Model families](https://learncv.jstarmanzano.workers.dev/#/models/model-families) | <kbd>Read</kbd> | How CNN, ResNet, YOLO, U-Net and the rest are related |
+| 2.3 | [Teach it your own things](https://learncv.jstarmanzano.workers.dev/#/lab/teach) | <kbd>Lab</kbd> | A backbone with no head: your examples and a vote, by features or by pixels |
 | **Unit 3** | **Object detection**, inside Model families | | *What is in the picture, and where* |
 | 3.1 | [Object detection](https://learncv.jstarmanzano.workers.dev/#/models/object-detection) | <kbd>Read</kbd> | Every cell guesses, weak guesses drop, duplicates go |
 | 3.2 | [Finding objects](https://learncv.jstarmanzano.workers.dev/#/lab/objects) | <kbd>Lab</kbd> | EfficientDet-Lite0 boxes 80 kinds of thing |
 | 3.3 | [Finding what you type](https://learncv.jstarmanzano.workers.dev/#/lab/words) | <kbd>Lab</kbd> | OWL-ViT looks for whatever words you type |
-| **Unit 4** | **Hand tracking**, inside Model families | | *A detector and a points model, working as a pair* |
-| 4.1 | [Hand tracking](https://learncv.jstarmanzano.workers.dev/#/models/hand-tracking) | <kbd>Read</kbd> | Why a hand takes two models, and how 21 points become a gesture |
-| 4.2 | [Tracking a hand](https://learncv.jstarmanzano.workers.dev/#/lab/hands) | <kbd>Lab</kbd> | MediaPipe places 21 points on your hand |
-| 4.3 | [Reading sign language letters](https://learncv.jstarmanzano.workers.dev/#/lab/signs) | <kbd>Lab</kbd> | Your hand, matched against 2,122 example hands |
+| **Unit 4** | **Segmentation**, inside Model families | | *A category for every pixel, instead of a box around each thing* |
+| 4.1 | [Segmentation](https://learncv.jstarmanzano.workers.dev/#/models/segmentation) | <kbd>Read</kbd> | Scores for every pixel, and why a segmenter shrinks the picture then grows it back |
+| 4.2 | [Cutting out a person](https://learncv.jstarmanzano.workers.dev/#/lab/people) | <kbd>Lab</kbd> | Google's person segmenter scores every pixel; you pick the cut-off |
+| 4.3 | [Cutting out what you tap](https://learncv.jstarmanzano.workers.dev/#/lab/cutouts) | <kbd>Lab</kbd> | MagicTouch cuts out whatever you mark, with no list of categories |
+| **Unit 5** | **Hand tracking**, inside Model families | | *A detector and a points model, working as a pair* |
+| 5.1 | [Hand tracking](https://learncv.jstarmanzano.workers.dev/#/models/hand-tracking) | <kbd>Read</kbd> | Why a hand takes two models, and how 21 points become a gesture |
+| 5.2 | [Tracking a hand](https://learncv.jstarmanzano.workers.dev/#/lab/hands) | <kbd>Lab</kbd> | MediaPipe places 21 points on your hand |
+| 5.3 | [Reading sign language letters](https://learncv.jstarmanzano.workers.dev/#/lab/signs) | <kbd>Lab</kbd> | Your hand, matched against 2,122 example hands |
 
 ### Inside a step
 
@@ -55,7 +63,7 @@ Thirteen steps in four units, taken in order. <kbd>Lab</kbd> steps run on your c
 - **Nothing is uploaded.** Every model runs in the page, so camera video and photos never leave the device.
 - **Nothing comes from anyone else.** Models, engines and fonts are served by the site itself, not by a CDN, Google or Hugging Face.
 - **The page can only talk to its own server.** Its content security policy (see `vite.config.ts`) enforces that. It also blocks the usage statistics MediaPipe 1.x tries to send to Google (timings and browser details, no images), which MediaPipe offers no setting to turn off.
-- **Your signs stay yours.** Signs you teach the sign language lesson are kept in your browser's storage.
+- **Your signs stay yours.** Signs you teach the sign language lesson are kept in your browser's storage. Things you teach the embedding lesson are kept only until you leave the page.
 
 ## Run it locally
 
@@ -94,8 +102,9 @@ src/
 ├─ lessons.ts        Lab lessons: text, sliders, and the formula for each pixel
 ├─ models.ts         the readings; each one is a Vue file in pages/articles/
 ├─ image.ts          pixel math shared by the formula lessons
-├─ vision.ts         loads the MediaPipe hand and object models
+├─ vision.ts         loads the MediaPipe embedding, hand, object and segmentation models
 ├─ finder.ts         loads OWL-ViT through Transformers.js
+├─ parts.ts          joins a model stored in parts back into one file
 ├─ signs.ts          the ASL example hands, and the signs you teach
 ├─ router.ts         hash routes such as #/lab/edges
 ├─ pages/            Home, Lab, Models and Credits
@@ -104,13 +113,13 @@ src/
    ├─ lab/           drawing and geometry for the Lab
    └─ models/        the interactive figures in the readings
 public/models/       model files served with the site, with NOTICE.txt
-scripts/             rebuild the changed model files from their originals
+scripts/             rebuild the changed and split model files from their originals
 third_party/         license files the build copies into dist/licenses/
 ```
 
 ### Add a step
 
-1. **Write it.** A formula lesson is one entry in `LESSONS` in `src/lessons.ts`: a title, text, sliders and a `pixel()` function. A reading is a Vue file in `src/pages/articles/` plus an entry in `ARTICLES` in `src/models.ts`.
+1. **Write it.** A formula lesson is one entry in `LESSONS` in `src/lessons.ts`: a title, text, sliders and a `pixel()` function. One that compares frames, such as Spotting motion, also sets `frames`, and `pixel()` then gets the earlier frame too. A reading is a Vue file in `src/pages/articles/` plus an entry in `ARTICLES` in `src/models.ts`.
 2. **Place it.** Add `'lab:<name>'` or `'read:<slug>'` to a unit's `steps` in `PLAN` in `src/curriculum.ts`.
 
 The tabs, the syllabus, the step numbers and the Next links all follow.
@@ -126,7 +135,7 @@ Cloudflare Workers Builds deploys from GitHub, with the settings in `wrangler.js
 
 Two limits shape the build:
 
-- **Cloudflare serves files of up to 25 MiB.** OWL-ViT's model is stored in five parts, and the build splits ONNX Runtime's engine (25.6 MiB) in two; the page joins both (see `vite.config.ts` and `src/finder.ts`). The build fails if any file in `dist/` is over 25 MiB.
+- **Cloudflare serves files of up to 25 MiB.** OWL-ViT's model is stored in five parts and MagicTouch's in two, and the build splits ONNX Runtime's engine (25.6 MiB) in two; the page joins them (see `vite.config.ts` and `src/parts.ts`). The build fails if any file in `dist/` is over 25 MiB.
 - **`onnxruntime-node` downloads GPU libraries it does not need.** It is a dependency of Transformers.js that the site never uses. The Cloudflare build sets the build variable `ONNXRUNTIME_NODE_INSTALL=skip` (in the dashboard, under Settings → Build) to stop the download.
 
 ## Credits
@@ -137,10 +146,13 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 
 | | By | License | Used in | Files here |
 | :-- | :-- | :-- | :-- | :-- |
-| [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker) | Google | Apache 2.0 | 4.2, 4.3 | Unchanged |
+| [MobileNetV3 Small image embedder](https://developers.google.com/edge/mediapipe/solutions/vision/image_embedder) | Google | Apache 2.0 | 2.3 | Unchanged |
+| [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker) | Google | Apache 2.0 | 5.2, 5.3 | Unchanged |
 | [EfficientDet-Lite0](https://developers.google.com/edge/mediapipe/solutions/vision/object_detector) | Google | Apache 2.0 | 3.2 | Unchanged |
 | [OWL-ViT (ViT-B/32)](https://huggingface.co/google/owlvit-base-patch32) | Google Research | Apache 2.0 | 3.3 | **Changed**: one step in 32-bit floats, split in five parts |
-| [ASLNow! fingerspelling](https://huggingface.co/datasets/sid220/asl-now-fingerspelling) | Sidney Trzepacz | MIT | 4.3 | **Changed**: reduced to the hand shapes the lesson compares |
+| [MediaPipe Selfie Segmentation](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter) | Google | Apache 2.0 | 4.2 | Unchanged |
+| [MediaPipe MagicTouch v2](https://developers.google.com/edge/mediapipe/solutions/vision/interactive_segmenter) | Google | Apache 2.0 | 4.3 | Unchanged, split in two parts |
+| [ASLNow! fingerspelling](https://huggingface.co/datasets/sid220/asl-now-fingerspelling) | Sidney Trzepacz | MIT | 5.3 | **Changed**: reduced to the hand shapes the lesson compares |
 
 [`public/models/NOTICE.txt`](public/models/NOTICE.txt) gives the source, pinned revision and checksum of every file.
 
@@ -157,13 +169,19 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 
 **Word-searching model.** [OWL-ViT (ViT-B/32)](https://huggingface.co/google/owlvit-base-patch32) by Google Research, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); [its source code](https://github.com/google-research/scenic/tree/main/scenic/projects/owl_vit) is also Apache 2.0. The files in `public/models/owlvit-base-patch32/` come from [Xenova's ONNX conversion](https://huggingface.co/Xenova/owlvit-base-patch32/tree/b75f4e52949639c3bb0b96546ea4149482f6e7ef) at a pinned revision. The configuration and tokenizer files are unchanged. The model file is **changed**: one step that used 64-bit floats, which ONNX Runtime Web cannot run, now uses 32-bit floats, with identical results. It is also split into five parts, because Cloudflare serves files of up to 25 MiB. `scripts/owlvit-model.mjs` makes both changes from the original, and [`public/models/NOTICE.txt`](public/models/NOTICE.txt) lists the checksums. Paper: Matthias Minderer, Alexey Gritsenko, Austin Stone, Maxim Neumann et al., *Simple Open-Vocabulary Object Detection with Vision Transformers*, ECCV 2022 ([arXiv:2205.06230](https://arxiv.org/abs/2205.06230)).
 
+**Image embedding model.** [MobileNetV3 Small](https://developers.google.com/edge/mediapipe/solutions/vision/image_embedder), as packaged for MediaPipe's Image Embedder by Google, which [publishes it under the Apache License 2.0](https://huggingface.co/litert-community/MediaPipe-ImageEmbedder-MobileNet-V3-Small). The model file in `public/models/` is included unchanged; see [`public/models/NOTICE.txt`](public/models/NOTICE.txt) for its source and checksum. It was trained on [ImageNet](https://www.image-net.org) (Jia Deng et al., *ImageNet: A Large-Scale Hierarchical Image Database*, CVPR 2009). Paper: Andrew Howard, Mark Sandler, Grace Chu et al., *Searching for MobileNetV3*, ICCV 2019 ([arXiv:1905.02244](https://arxiv.org/abs/1905.02244)).
+
+**Person segmentation model.** [MediaPipe Selfie Segmentation](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter), the square 256 × 256 model, by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The model file in `public/models/` is included unchanged; see [`public/models/NOTICE.txt`](public/models/NOTICE.txt) for its source and checksum. There is no paper; its [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf) (Tingbo Hou, Siargey Pisarchyk and Karthik Raveendran, May 2021) describes how it was built and its fairness results, which the Segmentation reading quotes.
+
+**Interactive segmentation model.** [MediaPipe MagicTouch, version 2](https://developers.google.com/edge/mediapipe/solutions/vision/interactive_segmenter), by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The file is unchanged, but at 30.5 MB it is over Cloudflare's 25 MiB limit, so `scripts/magic-touch.mjs` checks its checksum and cuts it into two parts in `public/models/magic-touch/`, which the page joins. [`public/models/NOTICE.txt`](public/models/NOTICE.txt) gives the source and checksums. There is no paper; the [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MagicTouch.pdf) (Valentin Bazarevsky and Ben Hahn, March 2023) describes version 1.
+
 </details>
 
 ### Libraries and fonts
 
 | Project | Owner | License | Used for |
 | :-- | :-- | :-- | :-- |
-| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | Google | Apache 2.0 | Running the hand and object models in the page |
+| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | Google | Apache 2.0 | Running the embedding, hand, object and segmentation models in the page |
 | [Transformers.js](https://github.com/huggingface/transformers.js) | Hugging Face | Apache 2.0 | Reading typed words and running OWL-ViT in the page |
 | [ONNX Runtime Web](https://onnxruntime.ai) | Microsoft | MIT | The engine under Transformers.js |
 | [Vue](https://vuejs.org) | Evan You and Vue contributors | MIT | Pages and interactivity |

@@ -32,6 +32,7 @@ export interface ModelInfo {
 const arxiv = (id: string) => ({ href: `https://arxiv.org/abs/${id}`, label: `arXiv:${id}` });
 const CNN_ARTICLE: [string, string] = ['From pixels to features', link('models', 'pixels-to-features')];
 const DETECTION_ARTICLE: [string, string] = ['Object detection', link('models', 'object-detection')];
+const SEGMENTATION_ARTICLE: [string, string] = ['Segmentation', link('models', 'segmentation')];
 
 export const MODELS: ModelInfo[] = [
   // Recognize: one label for the whole picture. These networks also become the backbones of everything else.
@@ -182,21 +183,21 @@ export const MODELS: ModelInfo[] = [
     idea: 'Fully convolutional network: replaced a classifier\'s final layers with convolutions, so instead of one label it outputs a label for every pixel. The start of segmentation with CNNs.',
     runs: ['Picture, any size', 'VGG-16 layers, without the fully connected ones', 'Scores grown back to the picture size', 'A category for every pixel'],
     from: [['vgg', 'Its backbone, turned into a pixel labeller']],
-    paper: arxiv('1411.4038'),
+    paper: arxiv('1411.4038'), here: [SEGMENTATION_ARTICLE],
   },
   {
     id: 'unet', name: 'U-Net', year: 2015, who: 'Olaf Ronneberger, Philipp Fischer and Thomas Brox, University of Freiburg', lane: 'Segment', col: 4, row: 4,
     idea: 'A shrinking half finds what is there and a growing half finds exactly where, with skip connections carrying sharp detail across. Drawn out, the two halves make a U. Made for medical images, where training examples are few.',
     runs: ['Picture (572 × 572 in the paper)', 'Four steps down: convolution and pooling', 'Four steps up, each joined with the matching step down', 'A category for every pixel'],
     from: [['fcn', 'Labelling every pixel with convolutions']],
-    paper: arxiv('1505.04597'),
+    paper: arxiv('1505.04597'), here: [SEGMENTATION_ARTICLE],
   },
   {
     id: 'maskrcnn', name: 'Mask R-CNN', year: 2017, who: 'Kaiming He et al., Facebook AI Research', lane: 'Segment', col: 5, row: 4,
     idea: 'Faster R-CNN plus one more small head that draws a mask inside each box. Two people become two separate masks, which is called instance segmentation.',
     runs: ['Picture', 'ResNet backbone with a feature pyramid', 'Region proposals, as in Faster R-CNN', 'For each region: a category, a box and a 28 × 28 mask'],
     from: [['fasterrcnn', 'The whole detector, with a mask head added'], ['resnet', 'Its backbone']],
-    paper: arxiv('1703.06870'),
+    paper: arxiv('1703.06870'), here: [SEGMENTATION_ARTICLE],
   },
   {
     id: 'sam', name: 'Segment Anything', short: 'SAM', year: 2023, who: 'Alexander Kirillov et al., Meta AI', lane: 'Segment', col: 8, row: 4, attention: true,
@@ -204,7 +205,7 @@ export const MODELS: ModelInfo[] = [
     runs: ['Picture, 1,024 × 1,024 × 3', 'ViT image encoder, run once per picture', 'Your click or box, turned into a prompt', 'A light decoder draws the mask for that prompt'],
     size: 'Largest version: over 600 million weights',
     from: [['vit', 'Its image encoder']],
-    paper: arxiv('2304.02643'),
+    paper: arxiv('2304.02643'), here: [SEGMENTATION_ARTICLE],
   },
 
   // Find points: where the joints are

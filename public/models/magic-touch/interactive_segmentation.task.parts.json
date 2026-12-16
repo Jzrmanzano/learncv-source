@@ -1,0 +1,9 @@
+{
+  "file": "interactive_segmentation.task",
+  "size": 30525312,
+  "sha256": "38431bc66b883404e8397f74c3579404315b9b52b04a46c6346fe906a7309b03",
+  "parts": [
+    "interactive_segmentation.task.part-1",
+    "interactive_segmentation.task.part-2"
+  ]
+}

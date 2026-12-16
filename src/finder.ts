@@ -2,11 +2,12 @@
 // type, and runs it with Transformers.js (Hugging Face) and ONNX Runtime
 // (Microsoft). See the Credits page. As in vision.ts, every file comes from this
 // site, nothing from a CDN or Hugging Face. Two files are bigger than the 25 MiB
-// Cloudflare serves, so they are stored in parts and joined here: the model, in
-// public/models/owlvit-base-patch32, and ONNX Runtime's engine, which the build
-// splits (see vite.config.ts).
+// Cloudflare serves, so they are stored in parts and joined here (see parts.ts):
+// the model, in public/models/owlvit-base-patch32, and ONNX Runtime's engine,
+// which the build splits (see vite.config.ts).
 import split from 'virtual:split-files';
 import { shallowRef } from 'vue';
+import { joined, partList, type Progress } from './parts';
 
 const MODEL_ID = 'owlvit-base-patch32';
 const MODEL_FILE = 'onnx/model_q4f16.onnx';
@@ -16,59 +17,17 @@ export const INPUT = 768;
 export const GRID = 24;
 export const PATCHES = GRID * GRID;
 
-export interface Progress { loaded: number; total: number }
 /** Bytes downloaded so far while the model loads; null before and after */
 export const finderProgress = shallowRef<Progress | null>(null);
 
 const site = (path: string) => new URL(path, new URL(import.meta.env.BASE_URL, document.baseURI)).href;
 const modelDir = site(`models/${MODEL_ID}/`);
 
-interface Manifest { size: number; parts: string[] }
-let manifest: Promise<Manifest> | null = null;
 /** The list of the model's parts, a small file, fetched once */
-function getManifest() {
-  if (!manifest) {
-    manifest = fetch(`${modelDir}${MODEL_FILE}.parts.json`).then(r => {
-      if (!r.ok) throw new Error(`could not download the model's file list (HTTP ${r.status})`);
-      return r.json() as Promise<Manifest>;
-    });
-    manifest.catch(() => (manifest = null)); // so a later call tries again
-  }
-  return manifest;
-}
+const getManifest = partList(`${modelDir}${MODEL_FILE}.parts.json`);
 
 /** Bytes to download the first time: the engine and the model */
 export const downloadSize = async () => split.ortWasm.size + (await getManifest()).size;
-
-/**
- * One response that streams `urls` one after another, as if they were one file.
- * Nothing downloads until the response is read.
- */
-function joined(urls: string[], total: number, onBytes: (loaded: number) => void): Response {
-  let next = 0, loaded = 0;
-  let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
-  const body = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      for (;;) {
-        if (!reader) {
-          if (next === urls.length) return controller.close();
-          const url = urls[next++], res = await fetch(url);
-          if (!res.ok || !res.body) throw new Error(`could not download ${url.split('/').pop()} (HTTP ${res.status})`);
-          reader = res.body.getReader();
-        }
-        const chunk = await reader.read();
-        if (chunk.done) {
-          reader = null;
-          continue;
-        }
-        loaded += chunk.value.length;
-        onBytes(loaded);
-        return controller.enqueue(chunk.value);
-      }
-    },
-  }, { highWaterMark: 0 });
-  return new Response(body, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(total) } });
-}
 
 /** WebGPU with 16-bit float support, which this float16 model needs to run on the graphics card */
 async function hasGpu() {
