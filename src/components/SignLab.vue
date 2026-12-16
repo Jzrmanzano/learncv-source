@@ -13,7 +13,6 @@ import { drawTag, useStage } from './lab/stage';
 import { INK } from './models/shared';
 
 const props = defineProps<{ params: Record<string, number>; stream: MediaStream | null }>();
-const emit = defineEmits<{ camera: [] }>();
 
 /** How long a sign must be held before it is typed */
 const HOLD_MS = 800;
@@ -288,102 +287,98 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section id="views" class="fig my-0" aria-label="Reading sign language letters">
-    <!-- The desk: everything used while signing fits beside the camera -->
-    <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
-      <div class="grid gap-3">
-        <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a letter"
-          ask-text="Turn on your camera and sign a letter, or open a photo of a hand signing one."
-          :device="deviceText('hand model', tracker, loadError)" :state="loadError ? 'error' : tracker ? 'ready' : 'loading'"
-          :ms="stage.ms.value" :photo-error="stage.photoError.value" @camera="emit('camera')" @photo="stage.openPhoto">
-          <canvas ref="canvas" class="size-full object-contain" role="img"
-            :aria-label="pts ? `Hand with 21 points, read as ${guess ? guess.label : 'no match'}` : 'Camera or photo view'"></canvas>
-        </LabStage>
-        <p v-if="lettersError" role="alert" class="font-semibold text-bad">The letter examples did not load: {{ lettersError }}</p>
+  <section id="views" class="fig lab-bench my-0" aria-label="Reading sign language letters">
+    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a letter"
+      ask-text="Turn on your camera and sign a letter, or open a photo of a hand signing one."
+      :device="deviceText('hand model', tracker, loadError)" :state="loadError ? 'error' : tracker ? 'ready' : 'loading'"
+      :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
+      <canvas ref="canvas" class="size-full object-contain" role="img"
+        :aria-label="pts ? `Hand with 21 points, read as ${guess ? guess.label : 'no match'}` : 'Camera or photo view'"></canvas>
+    </LabStage>
+    <p v-if="lettersError" role="alert" class="font-semibold text-bad">The letter examples did not load: {{ lettersError }}</p>
+  </section>
 
-        <form class="well grid gap-2.5 p-3 sm:p-4" aria-labelledby="teach-title" @submit.prevent="teach">
-          <p class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-            <span id="teach-title" class="font-bold">Teach it a sign</span>
-            <span class="text-sm text-ink-soft">There is no training to wait for: a new sign is just more examples.</span>
-          </p>
-          <div class="flex gap-2">
-            <label for="sign-name" class="sr-only">Name of the sign</label>
-            <input id="sign-name" v-model="newLabel" type="text" maxlength="24" autocomplete="off" placeholder="Name it, such as Salamat"
-              :disabled="!!recording" class="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none">
-            <button v-if="recording" type="button" class="btn px-4 py-2" @click="recording = null">Stop</button>
-            <button v-else type="submit" class="btn btn-primary px-4 py-2"
-              :disabled="!name || !tracker || !stage.source.value || (stage.source.value === 'photo' && !shape)">{{ teachButton }}</button>
-          </div>
-          <p class="text-sm" :class="recording ? 'font-semibold' : 'text-ink-soft'" aria-live="polite">{{ teachHint }}</p>
-          <ul v-if="taught.length" class="flex flex-wrap gap-1.5" aria-label="Your signs">
-            <li v-for="t in taught" :key="t.label" class="flex items-center gap-1.5 rounded-full bg-surface-2 py-0.5 pr-0.5 pl-3 text-sm">
-              <b class="max-w-40 truncate">{{ t.label }}</b>
-              <span class="text-ink-soft">{{ t.shapes.length }} examples</span>
-              <button type="button" class="grid size-6 place-content-center rounded-full text-base leading-none text-ink-soft hover:bg-white hover:text-ink"
-                :aria-label="`Remove ${t.label}`" @click="forget(t.label)">×</button>
-            </li>
-          </ul>
-          <p class="text-xs text-ink-soft">
-            {{ saved ? 'Your signs are kept in this browser only, as numbers, never as pictures.' : 'This browser would not save your signs, so they last until you leave the page.' }}
-          </p>
-        </form>
+  <!-- The reading, the message, the chart and teaching sit beside the camera on wide screens -->
+  <section class="fig lab-notes my-0" aria-label="What the sign model read">
+    <p class="flex min-h-[4.5rem] flex-wrap items-end gap-x-4 gap-y-1">
+      <strong class="leading-[0.85] font-bold tracking-[-0.03em] [font-stretch:112%] break-all" :class="headlineSize" aria-live="polite">{{ headline }}</strong>
+      <span v-if="subline" class="pb-1 text-sm text-ink-soft">{{ subline }}</span>
+    </p>
+
+    <div class="grid gap-2">
+      <output class="well block min-h-14 px-3 py-2.5 font-mono text-2xl tracking-wider break-all" aria-label="Your message">
+        <template v-if="typed">{{ typed }}<span class="text-accent" aria-hidden="true">▏</span></template>
+        <span v-else class="text-base tracking-normal text-ink-soft">Your message appears here.</span>
+      </output>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn px-3 py-1.5" @click="type(' ')">Space</button>
+        <button type="button" class="btn px-3 py-1.5" :disabled="!typed" @click="typed = typed.slice(0, -1)">Delete</button>
+        <button type="button" class="btn px-3 py-1.5" :disabled="!typed" @click="typed = ''">Clear</button>
       </div>
-
-      <div class="grid content-start gap-4">
-        <p class="flex min-h-[4.5rem] flex-wrap items-end gap-x-4 gap-y-1">
-          <strong class="leading-[0.85] font-bold tracking-[-0.03em] [font-stretch:112%] break-all" :class="headlineSize" aria-live="polite">{{ headline }}</strong>
-          <span v-if="subline" class="pb-1 text-sm text-ink-soft">{{ subline }}</span>
-        </p>
-
-        <div class="grid gap-2">
-          <output class="well block min-h-14 px-3 py-2.5 font-mono text-2xl tracking-wider break-all" aria-label="Your message">
-            <template v-if="typed">{{ typed }}<span class="text-accent" aria-hidden="true">▏</span></template>
-            <span v-else class="text-base tracking-normal text-ink-soft">Your message appears here.</span>
-          </output>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" class="btn px-3 py-1.5" @click="type(' ')">Space</button>
-            <button type="button" class="btn px-3 py-1.5" :disabled="!typed" @click="typed = typed.slice(0, -1)">Delete</button>
-            <button type="button" class="btn px-3 py-1.5" :disabled="!typed" @click="typed = ''">Clear</button>
-          </div>
-          <p class="text-sm text-ink-soft">{{ messageHint }}</p>
-        </div>
-
-        <div class="grid gap-2">
-          <p class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <span class="font-bold">The signs it knows</span>
-            <label class="flex items-center gap-1.5 text-sm">
-              <input v-model="useLetters" type="checkbox" class="size-4 accent-accent">
-              Built-in ASL letters
-            </label>
-          </p>
-          <div v-if="chart.length" class="overflow-hidden rounded-xl bg-white ring-1 ring-line">
-            <!-- One sheet, like a printed chart. The last column's and row's borders sit under the clipped edge. -->
-            <ul class="-mr-px -mb-px grid grid-cols-7 sm:grid-cols-[repeat(13,minmax(0,1fr))] md:grid-cols-7">
-              <li v-for="t in chart" :key="t.key" class="relative border-r border-b border-line px-1 pt-1 pb-1.5 text-center transition-colors"
-                :class="[t.label === guess?.label ? 'z-10 ring-2 ring-accent ring-inset' : '', t.mine ? 'col-span-2' : '']" :style="squareStyle(t.label)"
-                :title="t.mine ? `${t.label}: your sign, ${t.count} examples` : `${t.label}: ${t.count} examples`">
-                <!-- Your signs take two columns so their names fit; the drawing stays the letters' size -->
-                <div class="mx-auto aspect-square" :class="t.mine ? 'w-[calc(50%-0.25rem)]' : ''"><HandShape :shape="t.shape" :label="`${t.label}, a typical example`" /></div>
-                <!-- Notes share the letter's line, so every row of the chart stays the same height -->
-                <p class="flex items-baseline justify-center gap-1 leading-tight">
-                  <b class="min-w-0 truncate text-[0.95rem]">{{ t.label }}</b>
-                  <span v-if="t.moves || t.mine" class="hidden shrink-0 text-[0.6rem] opacity-75 lg:inline">{{ t.moves ? 'moves' : 'yours' }}</span>
-                </p>
-              </li>
-            </ul>
-          </div>
-          <p v-else class="well px-3 py-6 text-center text-ink-soft">
-            {{ useLetters && !lettersError ? 'Loading the letters…' : 'No signs yet. Teach it one, or turn the built-in letters on.' }}
-          </p>
-          <p class="text-sm text-ink-soft">
-            Each drawing is the most typical example, the one nearest all the others, shown as your right hand looks in the camera
-            view. J and Z are traced in the air, so one frame catches only a moment of them.
-          </p>
-        </div>
-      </div>
+      <p class="text-sm text-ink-soft">{{ messageHint }}</p>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 border-t border-line pt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+    <div class="grid gap-2">
+      <p class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <span class="font-bold">The signs it knows</span>
+        <label class="flex items-center gap-1.5 text-sm">
+          <input v-model="useLetters" type="checkbox" class="size-4 accent-accent">
+          Built-in ASL letters
+        </label>
+      </p>
+      <div v-if="chart.length" class="overflow-hidden rounded-xl bg-white ring-1 ring-line">
+        <!-- One sheet, like a printed chart. The last column's and row's borders sit under the clipped edge. -->
+        <ul class="-mr-px -mb-px grid grid-cols-7 @2xl:grid-cols-[repeat(13,minmax(0,1fr))]">
+          <li v-for="t in chart" :key="t.key" class="relative border-r border-b border-line px-1 pt-1 pb-1.5 text-center transition-colors"
+            :class="[t.label === guess?.label ? 'z-10 ring-2 ring-accent ring-inset' : '', t.mine ? 'col-span-2' : '']" :style="squareStyle(t.label)"
+            :title="t.mine ? `${t.label}: your sign, ${t.count} examples` : `${t.label}: ${t.count} examples`">
+            <!-- Your signs take two columns so their names fit; the drawing stays the letters' size -->
+            <div class="mx-auto aspect-square" :class="t.mine ? 'w-[calc(50%-0.25rem)]' : ''"><HandShape :shape="t.shape" :label="`${t.label}, a typical example`" /></div>
+            <!-- Notes share the letter's line, so every row of the chart stays the same height -->
+            <p class="flex items-baseline justify-center gap-1 leading-tight">
+              <b class="min-w-0 truncate text-[0.95rem]">{{ t.label }}</b>
+              <span v-if="t.moves || t.mine" class="hidden shrink-0 text-[0.6rem] opacity-75 @md:inline">{{ t.moves ? 'moves' : 'yours' }}</span>
+            </p>
+          </li>
+        </ul>
+      </div>
+      <p v-else class="well px-3 py-6 text-center text-ink-soft">
+        {{ useLetters && !lettersError ? 'Loading the letters…' : 'No signs yet. Teach it one, or turn the built-in letters on.' }}
+      </p>
+      <p class="text-sm text-ink-soft">
+        Each drawing is the most typical example, the one nearest all the others, shown as your right hand looks in the camera
+        view. J and Z are traced in the air, so one frame catches only a moment of them.
+      </p>
+    </div>
+
+    <form class="well grid gap-2.5 p-3 sm:p-4" aria-labelledby="teach-title" @submit.prevent="teach">
+      <p class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <span id="teach-title" class="font-bold">Teach it a sign</span>
+        <span class="text-sm text-ink-soft">There is no training to wait for: a new sign is just more examples.</span>
+      </p>
+      <div class="flex gap-2">
+        <label for="sign-name" class="sr-only">Name of the sign</label>
+        <input id="sign-name" v-model="newLabel" type="text" maxlength="24" autocomplete="off" placeholder="Name it, such as Salamat"
+          :disabled="!!recording" class="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2 focus:border-accent focus:outline-none">
+        <button v-if="recording" type="button" class="btn px-4 py-2" @click="recording = null">Stop</button>
+        <button v-else type="submit" class="btn btn-primary px-4 py-2"
+          :disabled="!name || !tracker || !stage.source.value || (stage.source.value === 'photo' && !shape)">{{ teachButton }}</button>
+      </div>
+      <p class="text-sm" :class="recording ? 'font-semibold' : 'text-ink-soft'" aria-live="polite">{{ teachHint }}</p>
+      <ul v-if="taught.length" class="flex flex-wrap gap-1.5" aria-label="Your signs">
+        <li v-for="t in taught" :key="t.label" class="flex items-center gap-1.5 rounded-full bg-surface-2 py-0.5 pr-0.5 pl-3 text-sm">
+          <b class="max-w-40 truncate">{{ t.label }}</b>
+          <span class="text-ink-soft">{{ t.shapes.length }} examples</span>
+          <button type="button" class="grid size-6 place-content-center rounded-full text-base leading-none text-ink-soft hover:bg-white hover:text-ink"
+            :aria-label="`Remove ${t.label}`" @click="forget(t.label)">×</button>
+        </li>
+      </ul>
+      <p class="text-xs text-ink-soft">
+        {{ saved ? 'Your signs are kept in this browser only, as numbers, never as pictures.' : 'This browser would not save your signs, so they last until you leave the page.' }}
+      </p>
+    </form>
+
+    <div class="grid grid-cols-1 gap-6 border-t border-line pt-5 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
       <div>
         <h3 class="font-bold">The nearest examples</h3>
         <p class="mt-2">
@@ -413,7 +408,7 @@ onMounted(async () => {
       </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 border-t border-line pt-5 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 border-t border-line pt-5 @2xl:grid-cols-2">
       <div>
         <h3 class="font-bold">How it reads a sign</h3>
         <ol class="mt-3 grid list-decimal gap-2 pl-5">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
+import { stopCamera } from '../camera';
 import { downloadSize, finderProgress, finderReady, GRID, INPUT, loadFinder, PATCHES, search, sigmoid, type Search } from '../finder';
 import { link } from '../router';
 import { boxAt } from './lab/boxes';
@@ -9,7 +10,6 @@ import { drawTag, useStage } from './lab/stage';
 import { LABEL_COLORS, two } from './models/shared';
 
 const props = defineProps<{ params: Record<string, number>; stream: MediaStream | null }>();
-const emit = defineEmits<{ camera: [] }>();
 
 const MAX_PHRASES = 8;
 const EXAMPLES = ['a cup, a mug, a tumbler', 'earbuds, a charging case, a computer mouse', 'a hand, a face, glasses'];
@@ -105,7 +105,7 @@ const mb = (bytes: number) => Math.round(bytes / 1e6);
 
 async function takePicture() {
   stage.keepStill(await stage.snapshot());
-  emit('camera'); // stops the camera, and the still takes its place
+  stopCamera(); // the still takes the camera's place
 }
 
 function useExample(words: string) {
@@ -334,11 +334,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <section id="views" class="fig my-0" aria-label="Finding what you type">
+  <section id="views" class="fig lab-bench my-0" aria-label="Finding what you type">
     <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a picture"
       ask-text="Open a photo, or turn on your camera and take a picture. Then type what to look for."
       :device="deviceLine" :state="loadError ? 'error' : finderReady ? 'ready' : 'loading'"
-      :ms="stage.ms.value" :photo-error="stage.photoError.value" @camera="emit('camera')" @photo="stage.openPhoto">
+      :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
       <canvas ref="canvas" class="size-full object-contain" :class="visible.length ? 'cursor-pointer' : ''"
         role="img" :aria-label="kept.length ? `${headline}: ${kept.map(b => b.label).join(', ')}` : 'Camera or photo view'"
         @pointerdown="pick"></canvas>
@@ -384,8 +384,10 @@ onMounted(() => {
       <p v-if="phrases.length > MAX_PHRASES" class="text-sm font-semibold">Only the first {{ MAX_PHRASES }} are searched.</p>
       <p v-if="searchError" role="alert" class="font-semibold text-bad">The search failed: {{ searchError }}</p>
     </form>
+  </section>
 
-    <div class="grid gap-6 border-t border-line pt-5 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
+  <section class="fig lab-notes my-0" aria-label="What the word model found">
+    <div class="grid gap-6 @xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
       <div class="grid content-start gap-4">
         <p aria-live="polite">
           <strong class="block text-4xl leading-tight font-bold tracking-[-0.03em] [font-stretch:112%]">{{ headline }}</strong>
@@ -434,7 +436,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <div class="grid gap-6 border-t border-line pt-5 lg:grid-cols-2">
+    <div class="grid gap-6 border-t border-line pt-5 @2xl:grid-cols-2">
       <div>
         <h3 class="font-bold">What the model sees</h3>
         <p class="mt-2 text-[0.95rem]">

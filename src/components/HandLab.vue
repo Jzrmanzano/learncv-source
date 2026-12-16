@@ -12,7 +12,6 @@ import { NAMES, readHand, type P } from './models/hand';
 import { ACCENT, two } from './models/shared';
 
 const props = defineProps<{ params: Record<string, number>; stream: MediaStream | null }>();
-const emit = defineEmits<{ camera: [] }>();
 
 interface Hand { label: string; score: number; pts: P3[] }
 
@@ -159,17 +158,19 @@ onUnmounted(() => clearTimeout(settle));
 </script>
 
 <template>
-  <section id="views" class="fig my-0" aria-label="Hand tracking">
+  <section id="views" class="fig lab-bench my-0" aria-label="Hand tracking">
     <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a hand"
       ask-text="Turn on your camera, or open a photo with a hand in it."
       :device="deviceText('hand model', tracker, loadError)" :state="loadError ? 'error' : tracker ? 'ready' : 'loading'"
-      :ms="stage.ms.value" :photo-error="stage.photoError.value" @camera="emit('camera')" @photo="stage.openPhoto">
+      :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
       <canvas ref="canvas" class="size-full object-contain" :class="hand ? 'cursor-crosshair' : ''"
         role="img" :aria-label="hand ? `${hand.label} hand with 21 points; following point ${picked}, ${NAMES[picked]}` : 'Camera or photo view'"
         @pointerdown="pick" @pointermove="e => e.buttons && pick(e)"></canvas>
     </LabStage>
+  </section>
 
-    <div class="grid gap-6 border-t border-line pt-5 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
+  <section class="fig lab-notes my-0" aria-label="What the hand model found">
+    <div class="grid gap-6 @xl:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
       <div class="grid content-start gap-4">
         <p aria-live="polite">
           <strong class="block text-4xl leading-tight font-bold tracking-[-0.03em] [font-stretch:112%]">{{ read ? read.gesture : 'No hand yet' }}</strong>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
+import { stopCamera, stream } from '../camera';
 import CourseNav from '../components/course/CourseNav.vue';
 import StepTabs, { type StepGroup } from '../components/course/StepTabs.vue';
 import FinderLab from '../components/FinderLab.vue';
@@ -26,13 +27,6 @@ const pixelLesson = computed(() => (isPixelLesson(lesson.value) ? lesson.value :
 const modelLesson = computed(() => (isPixelLesson(lesson.value) ? null : lesson.value.model));
 const params = ref(startValues(lesson.value));
 const kernel = ref([...KERNELS['Do nothing']]);
-const stream = shallowRef<MediaStream | null>(null);
-const failed = ref(false);
-const status = computed(() => {
-  if (failed.value) return 'Could not open the camera. Allow camera access in the browser, then try again.';
-  if (stream.value) return 'Live camera';
-  return pixelLesson.value ? 'Showing the sample picture' : 'Camera off';
-});
 
 // Lessons that link to the article explaining what happens underneath
 const further: Record<string, [string, string, string]> = {
@@ -45,21 +39,7 @@ const further: Record<string, [string, string, string]> = {
 
 watch(lesson, l => (params.value = startValues(l)));
 
-async function toggleCamera() {
-  failed.value = false;
-  if (stream.value) return stopCamera();
-  try {
-    // 640 × 480 gives the models enough detail; the pixel lessons scale it down
-    stream.value = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
-  } catch {
-    failed.value = true;
-  }
-}
-
-function stopCamera() {
-  stream.value?.getTracks().forEach(t => t.stop());
-  stream.value = null;
-}
+// The camera's on and off button sits beside each lesson's picture (CameraButton)
 onUnmounted(stopCamera);
 </script>
 
@@ -67,35 +47,27 @@ onUnmounted(stopCamera);
   <main>
     <section class="plot-paper border-b border-line">
       <div class="mx-auto max-w-6xl px-5 pt-10 pb-8">
-        <div class="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <h1 class="text-[clamp(2.5rem,5.5vw,4rem)] leading-none font-bold tracking-[-0.04em]">Lab</h1>
-            <p class="mt-4 max-w-xl text-lg text-ink-soft">
-              Change a number, watch the picture change. Point at any pixel in the output to see the arithmetic behind it.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <span role="status" class="flex items-center gap-2 text-sm" :class="failed ? 'font-semibold text-bad' : 'text-ink-soft'">
-              <i class="size-2 rounded-full" :class="stream ? 'bg-good' : failed ? 'bg-bad' : 'bg-ink-soft/50'"></i>{{ status }}
-            </span>
-            <button type="button" class="btn btn-primary px-4 py-2 text-base" @click="toggleCamera">{{ stream ? 'Stop camera' : 'Use my camera' }}</button>
-          </div>
-        </div>
+        <h1 class="text-[clamp(2.5rem,5.5vw,4rem)] leading-none font-bold tracking-[-0.04em]">Lab</h1>
+        <p class="mt-4 max-w-xl text-lg text-ink-soft">
+          Change a number, watch the picture change. Point at any pixel in the output to see the arithmetic behind it.
+        </p>
 
         <StepTabs class="mt-10" label="Lab lessons" :groups="groups" :current="step" />
       </div>
     </section>
 
-    <div class="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 px-5 py-12" :class="lesson.wide ? '' : 'lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]'">
-      <!-- A wide lesson puts its sliders in a second column beside the text, above the figure -->
-      <section :aria-labelledby="`title-${step.slug}`"
-        :class="lesson.wide ? 'grid grid-cols-1 content-start gap-x-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] [&>p]:max-w-[65ch]' : ''">
+    <!-- The lesson, then each lab's two halves: its bench (the picture) and its notes (the
+         results and how they were made). On wide screens the bench takes the right column and
+         stays in view while the lesson and notes scroll past on the left (.lab-bench in style.css). -->
+    <div class="mx-auto grid max-w-6xl grid-cols-1 items-start gap-x-10 gap-y-8 px-5 py-12 lg:grid-rows-[auto_1fr]"
+      :class="pixelLesson ? 'lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]'">
+      <section :aria-labelledby="`title-${step.slug}`" class="lg:col-start-1 lg:row-start-1">
         <header>
           <p class="text-sm font-semibold text-ink-soft"><span class="font-mono text-xs">{{ step.label }}</span> · {{ unitPath(step.unit) }}</p>
           <h2 :id="`title-${step.slug}`" class="mt-1 text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">{{ lesson.title }}</h2>
         </header>
         <p class="mt-4">{{ lesson.text }}</p>
-        <div id="controls" class="mt-6 grid content-start gap-5" :class="lesson.wide ? 'lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-1' : ''">
+        <div id="controls" class="mt-6 grid content-start gap-5">
           <label v-for="([label, min, max], key) in lesson.sliders" :key="key" class="grid gap-1.5">
             <span class="flex items-baseline justify-between gap-3 font-semibold">
               {{ label }}
@@ -112,10 +84,10 @@ onUnmounted(stopCamera);
         </p>
       </section>
       <ImageViews v-if="pixelLesson" :lesson="pixelLesson" :params="params" :kernel="kernel" :stream="stream" />
-      <HandLab v-else-if="modelLesson === 'hands'" :params="params" :stream="stream" @camera="toggleCamera" />
-      <SignLab v-else-if="modelLesson === 'signs'" :params="params" :stream="stream" @camera="toggleCamera" />
-      <ObjectLab v-else-if="modelLesson === 'objects'" :params="params" :stream="stream" @camera="toggleCamera" />
-      <FinderLab v-else :params="params" :stream="stream" @camera="toggleCamera" />
+      <HandLab v-else-if="modelLesson === 'hands'" :params="params" :stream="stream" />
+      <SignLab v-else-if="modelLesson === 'signs'" :params="params" :stream="stream" />
+      <ObjectLab v-else-if="modelLesson === 'objects'" :params="params" :stream="stream" />
+      <FinderLab v-else :params="params" :stream="stream" />
     </div>
     <div class="mx-auto max-w-6xl px-5 pt-8 pb-16">
       <CourseNav :step="step" />

@@ -48,6 +48,11 @@
   .fig { @apply my-10 grid gap-5 rounded-2xl border border-line bg-surface p-4 text-[0.95rem] leading-relaxed sm:p-6; }
   .fig canvas { @apply block h-auto w-full [image-rendering:pixelated]; }
   .fig svg text { font-family: var(--font-sans); }
+  /* A Lab lesson's two halves, which the Lab page's grid places (see Lab.vue). On wide
+     screens the bench, the picture you test on, stays in view beside the notes, the
+     results and what happens behind the scenes, so both can be read at once. */
+  .lab-bench { @apply self-start lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto; }
+  .lab-notes { @apply @container lg:col-start-1 lg:row-start-2; }
   /* The area that holds the picture or diagram, like the plot area of a chart */
   .well { @apply rounded-xl bg-white ring-1 ring-line; }
   .readout { @apply font-mono font-medium tracking-tight tabular-nums; }

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue';
+import { CAMERA_ERROR, failed } from '../camera';
 import { at, drawSample, H, W, type RGB } from '../image';
 import type { PixelLesson } from '../lessons';
+import CameraButton from './lab/CameraButton.vue';
 
 const props = defineProps<{
   lesson: PixelLesson;
@@ -78,7 +80,14 @@ onUnmounted(() => cancelAnimationFrame(frame));
 </script>
 
 <template>
-  <section id="views" class="fig my-0 grid-cols-1 sm:grid-cols-2" aria-label="Pictures">
+  <section id="views" class="fig lab-bench my-0 grid-cols-1 sm:grid-cols-2" aria-label="Pictures">
+    <div class="col-span-full flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <p role="status" class="flex items-center gap-2 text-sm" :class="failed ? 'font-semibold text-bad' : 'text-ink-soft'">
+        <i class="size-2 shrink-0 rounded-full" :class="stream || failed ? 'bg-bad' : 'bg-ink-soft/50'"></i>
+        {{ failed ? CAMERA_ERROR : stream ? 'Live camera' : 'Showing the sample picture' }}
+      </p>
+      <CameraButton primary />
+    </div>
     <figure>
       <canvas ref="input" :width="W" :height="H" class="rounded-lg ring-1 ring-line"></canvas>
       <figcaption class="mt-2 text-sm text-ink-soft">Input</figcaption>
