@@ -17,7 +17,7 @@ defineProps<{ unit: Unit }>();
       </a>
       <div v-if="unitsUnder(s).length" class="grid gap-5 border-t border-line bg-surface p-4 sm:pl-15">
         <section v-for="v in unitsUnder(s)" :key="v.id" :aria-label="v.title">
-          <p class="font-semibold">{{ v.title }}</p>
+          <p class="font-semibold"><span class="mr-2 font-mono text-xs font-normal text-ink-soft">Unit {{ v.number }}</span>{{ v.title }}</p>
           <p class="text-[0.95rem] text-ink-soft">{{ v.summary }}</p>
           <div class="mt-2.5 overflow-hidden rounded-xl border border-line bg-white">
             <UnitSteps :unit="v" />
