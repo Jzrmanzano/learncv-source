@@ -76,12 +76,13 @@ export interface Step {
 }
 
 /**
- * The number shown beside a step in the tabs, the syllabus and the Next link.
- * It counts straight through the course, so each section's tabs skip the
- * numbers of the steps that belong to the other section.
+ * The number shown beside a step in the tabs, the syllabus and the Next link:
+ * its unit, then its place in that unit, so 3.2 is the second step of Unit 3.
+ * Units nested inside another are numbered in page order too, so the numbers
+ * still read 1, 2, 3, 4 from the top of the syllabus down.
  */
 function stepLabel(step: Step): string {
-  return String(step.index + 1);
+  return `${step.unit.number}.${step.inUnit}`;
 }
 
 function resolve(ref: StepRef): Pick<Step, 'kind' | 'slug' | 'name' | 'title' | 'summary' | 'href'> {
