@@ -1,0 +1,17 @@
+{
+  "file": "model_q4f16.onnx",
+  "size": 127312566,
+  "sha256": "f6200ae6dff65f92d947b74bb26c9fd8f622b9ea6417f33711816bce1bc707ac",
+  "changed": "The class head works in 32-bit floats instead of 64-bit; see scripts/owlvit-model.mjs",
+  "source": {
+    "sha256": "259c628beee565a1e5f495145b5e1f6839bdf9e209d989d866dd0328f05bb6a0",
+    "size": 127312570
+  },
+  "parts": [
+    "model_q4f16.onnx.part-1",
+    "model_q4f16.onnx.part-2",
+    "model_q4f16.onnx.part-3",
+    "model_q4f16.onnx.part-4",
+    "model_q4f16.onnx.part-5"
+  ]
+}

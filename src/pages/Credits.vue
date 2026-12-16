@@ -22,6 +22,14 @@ const groups: { title: string; items: Credit[] }[] = [
         license: 'Apache 2.0', licenseHref: APACHE, use: 'Runs the hand and object models inside the page.',
       },
       {
+        name: 'Transformers.js', href: 'https://github.com/huggingface/transformers.js', owner: 'Hugging Face',
+        license: 'Apache 2.0', licenseHref: APACHE, use: 'Reads the words you type and runs OWL-ViT inside the page.',
+      },
+      {
+        name: 'ONNX Runtime Web', href: 'https://onnxruntime.ai', owner: 'Microsoft',
+        license: 'MIT', licenseHref: 'https://github.com/microsoft/onnxruntime/blob/main/LICENSE', use: 'The engine under Transformers.js, on the graphics card or the processor.',
+      },
+      {
         name: 'Vue', href: 'https://vuejs.org', owner: 'Evan You and Vue contributors',
         license: 'MIT', licenseHref: 'https://github.com/vuejs/core/blob/main/LICENSE', use: 'Builds the pages and keeps them in step with the sliders.',
       },
@@ -54,19 +62,29 @@ const groups: { title: string; items: Credit[] }[] = [
   },
 ];
 
+const UNCHANGED = 'The model file is included unchanged, as Google publishes it, so it loads from this site instead of Google\'s servers.';
+const APACHE_LICENSE: [string, string] = ['Apache License 2.0', APACHE];
+
 interface ModelCredit {
   name: string;
-  /** What it does, finished by a link to its Lab lesson */
+  by: string;
+  license: [string, string];
+  /** What it does, finished by links to its Lab lessons */
   does: string;
-  lesson: [number, string];
+  lessons: [number, string][];
+  /** How the copy this site serves relates to the original */
+  copy: string;
   /** [link text, address, text after the link] */
   links: [string, string, string][];
-  paper: { authors: string; title: string; venue: string; arxiv: string };
+  /** The paper behind it, or for work without one, the project it came from */
+  paper?: { authors: string; title: string; venue: string; arxiv: string };
+  project?: { who: string; what: string; href: string; linkText: string };
 }
 
 const models: ModelCredit[] = [
   {
-    name: 'MediaPipe Hand Landmarker', does: 'It finds the hands in a picture and places the 21 points in', lesson: [6, 'hands'],
+    name: 'MediaPipe Hand Landmarker', by: 'Google', does: 'It finds the hands in a picture and places the 21 points in', lessons: [[6, 'hands'], [7, 'signs']], copy: UNCHANGED,
+    license: APACHE_LICENSE,
     links: [
       ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker', ''],
       ['Model card', 'https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20(Lite_Full)%20with%20Fairness%20Oct%202021.pdf', ', with its intended uses, limits and fairness results'],
@@ -78,7 +96,25 @@ const models: ModelCredit[] = [
     },
   },
   {
-    name: 'EfficientDet-Lite0', does: 'Packaged for MediaPipe\'s Object Detector, it finds and names the objects in', lesson: [7, 'objects'],
+    name: 'ASLNow! fingerspelling dataset', by: 'Sidney Trzepacz',
+    license: ['MIT License', 'https://github.com/sid220/asl-now/blob/ada5cd47541ed1fa2a6db42e7a2d5b6c9fc3f5c9/LICENSE'],
+    does: '2,122 hands signing the letters of the ASL alphabet, recorded by several people with MediaPipe\'s Hand Landmarker. They are the examples your hand is compared with in',
+    lessons: [[7, 'signs']],
+    copy: 'This site serves them as the shapes the lesson compares: each hand moved to its wrist, scaled to one size and ' +
+      'stored as one byte per number. Depth is left out, and the pictures are taken to be 16:9, the shape that fits the hands\' proportions best.',
+    links: [
+      ['The dataset', 'https://huggingface.co/datasets/sid220/asl-now-fingerspelling/tree/9b3c96ae0adb7744a2c9fc72692842e6b3e25e33', ', at the revision used here'],
+      ['ASLNow! source code', 'https://github.com/sid220/asl-now', ', also MIT'],
+      ['Where this copy came from', 'models/NOTICE.txt', ', with its checksums and how it was made'],
+    ],
+    project: {
+      who: 'Sidney Trzepacz.', what: 'ASLNow!, a web app for learning ASL fingerspelling, which recorded these hands. 2023.',
+      href: 'https://github.com/sid220/asl-now', linkText: 'github.com/sid220/asl-now',
+    },
+  },
+  {
+    name: 'EfficientDet-Lite0', by: 'Google', does: 'Packaged for MediaPipe\'s Object Detector, it finds and names the objects in', lessons: [[8, 'objects']], copy: UNCHANGED,
+    license: APACHE_LICENSE,
     links: [
       ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/object_detector', ''],
       ['EfficientDet source code', 'https://github.com/google/automl/tree/master/efficientdet', ', also Apache 2.0'],
@@ -88,6 +124,22 @@ const models: ModelCredit[] = [
     paper: {
       authors: 'Mingxing Tan, Ruoming Pang and Quoc V. Le.', title: 'EfficientDet: Scalable and Efficient Object Detection.',
       venue: 'CVPR 2020.', arxiv: '1911.09070',
+    },
+  },
+  {
+    name: 'OWL-ViT (ViT-B/32)', by: 'Google Research', does: 'It looks for the words you type, in', lessons: [[9, 'words']], license: APACHE_LICENSE,
+    copy: 'This site serves Xenova\'s ONNX conversion of the model, made for Transformers.js, with one change: a step at the ' +
+      'end of its scoring worked in 64-bit numbers, which ONNX Runtime in the browser cannot run, and now works in 32-bit. ' +
+      'The scores that come out are identical. The file is split into five parts so the site can serve it.',
+    links: [
+      ['Model card', 'https://huggingface.co/google/owlvit-base-patch32', ', with its intended uses and limits'],
+      ['The ONNX conversion', 'https://huggingface.co/Xenova/owlvit-base-patch32/tree/b75f4e52949639c3bb0b96546ea4149482f6e7ef', ' by Xenova, at the revision used here'],
+      ['OWL-ViT source code', 'https://github.com/google-research/scenic/tree/main/scenic/projects/owl_vit', ', part of Google Research\'s Scenic, also Apache 2.0'],
+      ['Where this copy came from', 'models/NOTICE.txt', ', with its checksums and the change'],
+    ],
+    paper: {
+      authors: 'Matthias Minderer, Alexey Gritsenko, Austin Stone, Maxim Neumann, et al.',
+      title: 'Simple Open-Vocabulary Object Detection with Vision Transformers.', venue: 'ECCV 2022.', arxiv: '2205.06230',
     },
   },
 ];
@@ -108,17 +160,17 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
 
     <div class="mx-auto grid max-w-6xl gap-14 px-5 py-12">
       <section aria-labelledby="model">
-        <h2 id="model" class="text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">Models</h2>
+        <h2 id="model" class="text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">Models and data</h2>
         <div v-for="m in models" :key="m.name"
           class="mt-5 grid gap-6 rounded-2xl border border-line bg-surface p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
           <div>
             <p class="text-2xl font-bold tracking-tight [font-stretch:112%]">{{ m.name }}</p>
-            <p class="mt-1 text-ink-soft">By Google. Licensed under the
-              <a :href="APACHE" :class="linkClass" target="_blank" rel="noopener">Apache License 2.0</a>.</p>
+            <p class="mt-1 text-ink-soft">By {{ m.by }}. Licensed under the
+              <a :href="m.license[1]" :class="linkClass" target="_blank" rel="noopener">{{ m.license[0] }}</a>.</p>
             <p class="mt-4">
               {{ m.does }}
-              <a :href="link('lab', m.lesson[1])" :class="linkClass">Lab lesson {{ m.lesson[0] }}</a>. The model file is included
-              unchanged, as Google publishes it, so it loads from this site instead of Google's servers.
+              <template v-for="([n, id], i) in m.lessons" :key="id">{{ i ? ' and ' : '' }}<a :href="link('lab', id)" :class="linkClass">{{ i ? '' : m.lessons.length > 1 ? 'Lab lessons ' : 'Lab lesson ' }}{{ n }}</a></template>.
+              {{ m.copy }}
             </p>
             <ul class="mt-4 grid gap-1.5">
               <li v-for="[text, href, after] in m.links" :key="href">
@@ -126,7 +178,12 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
               </li>
             </ul>
           </div>
-          <figure class="well p-5">
+          <figure v-if="m.project" class="well p-5">
+            <figcaption class="text-sm font-semibold text-ink-soft">The project behind it</figcaption>
+            <blockquote class="mt-2 text-[0.95rem] leading-relaxed">{{ m.project.who }} {{ m.project.what }}</blockquote>
+            <a class="mt-3 inline-block font-mono text-sm" :class="linkClass" :href="m.project.href" target="_blank" rel="noopener">{{ m.project.linkText }}</a>
+          </figure>
+          <figure v-else-if="m.paper" class="well p-5">
             <figcaption class="text-sm font-semibold text-ink-soft">The paper behind it</figcaption>
             <blockquote class="mt-2 text-[0.95rem] leading-relaxed">
               {{ m.paper.authors }} <cite class="font-semibold not-italic">{{ m.paper.title }}</cite> {{ m.paper.venue }}
@@ -155,11 +212,17 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
         <div>
           <h2 id="files" class="text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">License files</h2>
           <p class="mt-4">
-            The Apache License asks anyone who passes MediaPipe on to include its license and notices. They ship with this site:
+            Open-source licenses ask anyone who passes the code on to include its license and notices. They ship with this site:
           </p>
           <ul class="mt-3 grid gap-1.5">
             <li><a :class="linkClass" href="licenses/mediapipe-LICENSE.txt" target="_blank">MediaPipe license</a></li>
             <li><a :class="linkClass" href="licenses/mediapipe-NOTICE.txt" target="_blank">MediaPipe notices</a>, listing the open-source parts built into its engine</li>
+            <li><a :class="linkClass" href="licenses/transformers-js-LICENSE.txt" target="_blank">Transformers.js license</a>, and those of the
+              <a :class="linkClass" href="licenses/huggingface-tokenizers-LICENSE.txt" target="_blank">tokenizer</a> and
+              <a :class="linkClass" href="licenses/huggingface-jinja-LICENSE.txt" target="_blank">template</a> libraries it uses</li>
+            <li><a :class="linkClass" href="licenses/onnxruntime-LICENSE.txt" target="_blank">ONNX Runtime license</a> and its
+              <a :class="linkClass" href="licenses/onnxruntime-ThirdPartyNotices.txt" target="_blank">third-party notices</a></li>
+            <li><a :class="linkClass" href="licenses/aslnow-LICENSE.txt" target="_blank">ASLNow! license</a>, for lesson 7's letter examples</li>
           </ul>
         </div>
         <div>
@@ -167,7 +230,9 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
           <p class="mt-4">
             The camera picture is processed in this page and never uploaded. MediaPipe also tries to send Google usage
             statistics, such as timings and browser version, but no pictures. This site blocks those requests: its security
-            policy only lets the page talk to the server it came from.
+            policy only lets the page talk to the server it came from. The words you type in lesson 9 stay in the page too:
+            Transformers.js is set never to reach Hugging Face, and the model comes from this site. The signs you teach in
+            lesson 7 are saved in your browser only, as the numbers of each hand shape, never as pictures.
           </p>
         </div>
       </section>

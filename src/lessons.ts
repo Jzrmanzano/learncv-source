@@ -7,6 +7,8 @@ interface LessonBase {
   try: string;
   /** key: [label, min, max, start value] */
   sliders?: Record<string, [string, number, number, number]>;
+  /** The figure takes the page's full width, with the lesson text and sliders above it */
+  wide?: boolean;
 }
 
 /** A lesson that computes every output pixel with a formula */
@@ -18,7 +20,7 @@ export interface PixelLesson extends LessonBase {
 
 /** A lesson where a trained model reads the picture instead of a formula */
 export interface ModelLesson extends LessonBase {
-  model: 'hands' | 'objects';
+  model: 'hands' | 'signs' | 'objects' | 'words';
 }
 
 export type Lesson = PixelLesson | ModelLesson;
@@ -121,8 +123,21 @@ export const LESSONS: Lesson[] = [
     model: 'hands',
   },
   {
+    name: 'Signs',
+    title: '7. Reading sign language letters',
+    text: 'Lesson 6\'s 21 points, read as letters of the American Sign Language alphabet. No network learns anything this time: the model is 2,122 example hands, each signing one letter, and your hand gets the letter of the examples nearest to it.',
+    try: 'Make A, then S: only the thumb moves, from beside the fist to across the fingers, and the nearest examples change letter with it. Set the farthest distance to 5% and most of them stop voting. Then teach it a sign of your own, such as one from Filipino Sign Language, and watch it join the chart.',
+    sliders: {
+      k: ['Nearest examples that vote', 1, 15, 3],
+      limit: ['Farthest that still votes, % of hand size', 5, 50, 20],
+    },
+    // The camera, the letter chart and the message are used together, so they sit side by side
+    wide: true,
+    model: 'signs',
+  },
+  {
     name: 'Objects',
-    title: '7. Finding objects',
+    title: '8. Finding objects',
     text: 'A second trained model, EfficientDet-Lite0, looks at the whole picture once and returns boxes, each with one of 80 labels and a score. The Object detection article shows the steps inside. Here you set the threshold that decides which boxes count.',
     try: 'Hold a cup, a phone or a book up to the camera and lower the threshold slowly: dashed boxes turn solid, and some of them sit on nothing at all. Then show it something that is not one of its 80 labels, such as earbuds, a tumbler or a pen, and see what it calls it instead.',
     sliders: {
@@ -130,5 +145,16 @@ export const LESSONS: Lesson[] = [
       max: ['Most boxes', 1, 20, 10],
     },
     model: 'objects',
+  },
+  {
+    name: 'Words',
+    title: '9. Finding what you type',
+    text: 'Lesson 8\'s model only knows 80 labels. OWL-ViT reads words instead: you type what to look for, and it compares every patch of the picture with each phrase. Nothing is fixed in advance, so it can look for a tumbler, earbuds or a red pen.',
+    try: 'Type a cup, a mug, a tumbler and search a photo of one thing: the same object gets a different score for each word. Then tap patches in the grid. Every one of the 576 proposes a box, even the ones over empty table. Set the overlap to 100 to see every duplicate box at once.',
+    sliders: {
+      score: ['Lowest score, %', 1, 60, 10],
+      overlap: ['Overlap that makes a duplicate, %', 10, 100, 30],
+    },
+    model: 'words',
   },
 ];

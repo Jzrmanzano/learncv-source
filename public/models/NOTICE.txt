@@ -46,3 +46,75 @@ Objects in Context." ECCV 2014. https://arxiv.org/abs/1405.0312
 Paper:
 Mingxing Tan, Ruoming Pang, Quoc V. Le. "EfficientDet: Scalable and Efficient
 Object Detection." CVPR 2020. https://arxiv.org/abs/1911.09070
+
+
+owlvit-base-patch32/
+
+OWL-ViT, ViT-B/32 (google/owlvit-base-patch32)
+Copyright Google LLC. Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Converted to ONNX for Transformers.js by Xenova, and downloaded from
+https://huggingface.co/Xenova/owlvit-base-patch32 at revision
+b75f4e52949639c3bb0b96546ea4149482f6e7ef
+
+These files are included unchanged from that revision (each matches the git
+blob there):
+  config.json               SHA-256 d64b634b32bcc85f1580d103f731a6949d9cbb9749f19eb75b6e06c86b81eb28
+  preprocessor_config.json  SHA-256 7f1386f6b36981b62f76447375ec20470656179fea4e47b6e22e2d896376e8ce
+  special_tokens_map.json   SHA-256 f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6
+  tokenizer.json            SHA-256 50b24e94079fb11cb1503f65fef0ed08044186a1cd118c79683991554d9a5b23
+  tokenizer_config.json     SHA-256 2c49c1bc8de9f6f5189fb3e6cbadfe656431174a83064be3aac4f6e0f131f7d0
+
+CHANGED: onnx/model_q4f16.onnx
+The original (127,312,570 bytes, SHA-256
+259c628beee565a1e5f495145b5e1f6839bdf9e209d989d866dd0328f05bb6a0) was changed
+by LearnCV. One step at the end of the class head converted the scores to
+64-bit floats and back, which ONNX Runtime Web cannot run. That step now stays
+in 32-bit floats: one Cast, one constant and two type annotations. The scores
+it returns are identical, because every value it handles fits in 32 bits
+exactly. The changed file (127,312,566 bytes, SHA-256
+f6200ae6dff65f92d947b74bb26c9fd8f622b9ea6417f33711816bce1bc707ac) is stored as
+model_q4f16.onnx.part-1 to part-5, which the page joins; the list of parts is
+in model_q4f16.onnx.parts.json. scripts/owlvit-model.mjs makes both from the
+original.
+
+Model card:
+https://huggingface.co/google/owlvit-base-patch32
+
+Source code (Apache 2.0):
+https://github.com/google-research/scenic/tree/main/scenic/projects/owl_vit
+
+Paper:
+Matthias Minderer, Alexey Gritsenko, Austin Stone, Maxim Neumann, Dirk
+Weissenborn, Alexey Dosovitskiy, Aravindh Mahendran, Anurag Arnab, Mostafa
+Dehghani, Zhuoran Shen, Xiao Wang, Xiaohua Zhai, Thomas Kipf, Neil Houlsby.
+"Simple Open-Vocabulary Object Detection with Vision Transformers." ECCV 2022.
+https://arxiv.org/abs/2205.06230
+
+
+asl-letters/
+
+ASLNow! fingerspelling dataset
+Copyright 2024 Sidney Trzepacz. Licensed under the MIT License; the full text
+ships with the site as licenses/aslnow-LICENSE.txt.
+
+Made from the dataset at https://huggingface.co/datasets/sid220/asl-now-fingerspelling
+revision 9b3c96ae0adb7744a2c9fc72692842e6b3e25e33: 2,122 hands, each the 21
+points MediaPipe's Hand Landmarker placed on someone signing a letter of the
+ASL alphabet, A to Z. (SHA-256 of every file's path and numbers, in order:
+8e3893de80709d78b99f6c50061323ac9a075adea1e6fabf74c26c74e832d444.)
+
+CHANGED: the hands are stored as the shapes lesson 7 compares, not as the
+dataset's JSON files. For each hand, x was multiplied by 16/9 (the dataset gives
+x and y as fractions of a picture of unknown shape, and 16:9 fits the hands'
+proportions best), the wrist was moved to 0, 0, and the points were scaled so
+their root-mean-square distance from the wrist is 1. Depth (z) was dropped.
+Each number is stored as one signed byte, in steps of 1/40.
+  letters.bin   89,124 bytes, SHA-256 2ca090a6ea68416e67a2334b75a3e8e18c73b113fcd1e9451cb5b2f8c6419f29
+  letters.json  the letters, counts and test results;
+                SHA-256 fa91c02f6348a7f0bbed9ef15e12b5e505cebc8e234e782caaef6cb8eabbb875
+scripts/asl-letters.mjs makes both from the dataset.
+
+Source code of ASLNow!, the app that recorded the hands (MIT):
+https://github.com/sid220/asl-now

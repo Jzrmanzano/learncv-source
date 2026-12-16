@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue';
+import FinderLab from '../components/FinderLab.vue';
 import HandLab from '../components/HandLab.vue';
 import ImageViews from '../components/ImageViews.vue';
 import KernelEditor from '../components/KernelEditor.vue';
 import ObjectLab from '../components/ObjectLab.vue';
+import SignLab from '../components/SignLab.vue';
 import { isPixelLesson, KERNELS, LESSONS, type Lesson } from '../lessons';
 import { link, route } from '../router';
 
@@ -28,7 +30,9 @@ const status = computed(() => {
 const further: Record<string, [string, string, string]> = {
   Convolution: ['Want to know how a network learns these numbers itself?', 'pixels-to-features', 'Read how kernels become features.'],
   Hands: ['Want to see what happens inside the model?', 'hand-tracking', 'Read how hand tracking works.'],
+  Signs: ['Its 21 points come from the hand model in lesson 6.', 'hand-tracking', 'Read how hand tracking works.'],
   Objects: ['Want to step through what a detector does?', 'object-detection', 'Read how object detection works.'],
+  Words: ['Thresholds, overlap and duplicates work as in any detector.', 'object-detection', 'Read how object detection works.'],
 };
 
 watch(lesson, l => (params.value = startValues(l)));
@@ -94,11 +98,13 @@ async function onKey(e: KeyboardEvent) {
       </div>
     </section>
 
-    <div class="mx-auto grid max-w-6xl items-start gap-10 px-5 py-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <section id="lesson" role="tabpanel" :aria-labelledby="`tab-${slug(lesson)}`">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 px-5 py-12" :class="lesson.wide ? '' : 'lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]'">
+      <!-- A wide lesson puts its sliders in a second column beside the text, above the figure -->
+      <section id="lesson" role="tabpanel" :aria-labelledby="`tab-${slug(lesson)}`"
+        :class="lesson.wide ? 'grid grid-cols-1 content-start gap-x-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] [&>p]:max-w-[65ch]' : ''">
         <h2 class="text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">{{ lesson.title.replace(/^\d+\.\s*/, '') }}</h2>
         <p class="mt-4">{{ lesson.text }}</p>
-        <div id="controls" class="mt-6 grid gap-5">
+        <div id="controls" class="mt-6 grid content-start gap-5" :class="lesson.wide ? 'lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-1' : ''">
           <label v-for="([label, min, max], key) in lesson.sliders" :key="key" class="grid gap-1.5">
             <span class="flex items-baseline justify-between gap-3 font-semibold">
               {{ label }}
@@ -116,7 +122,9 @@ async function onKey(e: KeyboardEvent) {
       </section>
       <ImageViews v-if="pixelLesson" :lesson="pixelLesson" :params="params" :kernel="kernel" :stream="stream" />
       <HandLab v-else-if="modelLesson === 'hands'" :params="params" :stream="stream" @camera="toggleCamera" />
-      <ObjectLab v-else :params="params" :stream="stream" @camera="toggleCamera" />
+      <SignLab v-else-if="modelLesson === 'signs'" :params="params" :stream="stream" @camera="toggleCamera" />
+      <ObjectLab v-else-if="modelLesson === 'objects'" :params="params" :stream="stream" @camera="toggleCamera" />
+      <FinderLab v-else :params="params" :stream="stream" @camera="toggleCamera" />
     </div>
   </main>
 </template>

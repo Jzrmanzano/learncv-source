@@ -119,6 +119,15 @@ export function useStage(
     await showPhoto();
   }
 
+  /** A still taken from the camera. It shows once the camera stops; until then the camera wins. */
+  function keepStill(img: ImageBitmap) {
+    photo.value?.close();
+    photo.value = img;
+  }
+
+  /** The picture as it is on the canvas now, mirrored if it came from the camera */
+  const snapshot = () => createImageBitmap(canvas.value!);
+
   /** Where the pointer is in canvas pixels, and `k`, screen pixels per canvas pixel */
   function toCanvas(e: PointerEvent) {
     const c = canvas.value!, r = c.getBoundingClientRect();
@@ -144,7 +153,7 @@ export function useStage(
     photo.value?.close();
   });
 
-  return { source, photoError, ms, timed, openPhoto, showPhoto, redraw, toCanvas };
+  return { source, photoError, ms, timed, openPhoto, showPhoto, redraw, toCanvas, snapshot, keepStill };
 }
 
 /** A label on a solid background, kept inside the canvas */

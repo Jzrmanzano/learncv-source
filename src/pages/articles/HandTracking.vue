@@ -57,7 +57,8 @@ const checks: Check[] = [
 
   <p>
     You can run the real model on your own camera in <a :href="link('lab', 'hands')">Lab lesson 6</a>, with these
-    finger rules reading your hand.
+    finger rules reading your hand. <a :href="link('lab', 'signs')">Lesson 7</a> reads the same points a different way:
+    it compares them with example hands to name letters of the ASL alphabet.
   </p>
 
   <QuickCheck :items="checks" />

@@ -7,7 +7,7 @@ import { boxAt, centerOf, type Found } from './lab/boxes';
 import { COCO_LABELS } from './lab/coco';
 import LabStage from './lab/LabStage.vue';
 import { drawTag, useStage } from './lab/stage';
-import { CLASS_COLOR, tagInk, two } from './models/shared';
+import { CLASS_COLOR, LABEL_COLORS, tagInk, two } from './models/shared';
 
 const props = defineProps<{ params: Record<string, number>; stream: MediaStream | null }>();
 const emit = defineEmits<{ camera: [] }>();
@@ -98,10 +98,9 @@ function take(r: ObjectDetectorResult) {
   if (match) follow(match);
 }
 
-const PALETTE = ['#d92d4a', '#2f5bd3', '#b45309', '#18794e', '#7a3fd1', '#0e7490', '#be185d', '#4d7c0f'];
 /** The Detection article's colors where it has one, otherwise a steady color per label */
 const colorOf = (label: string) =>
-  CLASS_COLOR[label] ?? PALETTE[Math.max(0, (COCO_LABELS as readonly string[]).indexOf(label)) % PALETTE.length];
+  CLASS_COLOR[label] ?? LABEL_COLORS[Math.max(0, (COCO_LABELS as readonly string[]).indexOf(label)) % LABEL_COLORS.length];
 
 function outline(ctx: CanvasRenderingContext2D, b: Found, width: number, color: string, dash: number[] = []) {
   ctx.setLineDash(dash);
@@ -268,7 +267,8 @@ onMounted(async () => {
           Shown a white travel tumbler, it said <b class="font-mono text-[0.85rem]">toilet 0.81</b>. An AirPods case got
           <b class="font-mono text-[0.85rem]">toilet 0.72</b>, and the earbuds <b class="font-mono text-[0.85rem]">mouse 0.72</b>.
           It has no label for any of them, so it picked the closest of its 80. The score says how sure it is among its own
-          labels, not whether the object is one of them.
+          labels, not whether the object is one of them. In <a class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-2 hover:decoration-accent" :href="link('lab', 'words')">lesson 9</a>
+          you type the label instead.
         </p>
         <ul class="mt-3 flex flex-wrap gap-1" aria-label="Labels the model knows; found ones are marked">
           <li v-for="l in COCO_LABELS" :key="l" class="rounded-md px-1.5 py-0.5 font-mono text-[0.7rem]"

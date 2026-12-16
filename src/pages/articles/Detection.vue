@@ -46,8 +46,9 @@ const checks: Check[] = [
     a missing one.
   </p>
   <p>
-    You can try the trade-off on a real detector, EfficientDet-Lite0, in <a :href="link('lab', 'objects')">Lab lesson 7</a>.
-    It runs on your camera, and the threshold is a slider.
+    You can try the trade-off on a real detector, EfficientDet-Lite0, in <a :href="link('lab', 'objects')">Lab lesson 8</a>.
+    It runs on your camera, and the threshold is a slider. <a :href="link('lab', 'words')">Lesson 9</a> swaps its 80 fixed
+    labels for words you type, and lets you set the overlap that counts as a duplicate as well.
   </p>
 
   <h2>Overlap decides what is a duplicate</h2>

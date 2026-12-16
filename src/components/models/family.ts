@@ -158,7 +158,14 @@ export const MODELS: ModelInfo[] = [
     runs: ['Picture, 320 × 320 × 3 (Lite0, the mobile version)', 'EfficientNet-Lite0 backbone', 'BiFPN over grids of 40², 20², 10², 5² and 3²', '19,206 boxes, each with 90 category slots, then non-max suppression'],
     size: 'Lite0: about 3.2 million weights; D0: about 3.9 million',
     from: [['efficientnet', 'Its backbone, and the rule for scaling up'], ['ssd', 'One pass that predicts boxes on maps of several sizes, by way of RetinaNet']],
-    paper: arxiv('1911.09070'), here: [DETECTION_ARTICLE, ['Lab lesson 7', link('lab', 'objects')]],
+    paper: arxiv('1911.09070'), here: [DETECTION_ARTICLE, ['Lab lesson 8', link('lab', 'objects')]],
+  },
+  {
+    id: 'owlvit', name: 'OWL-ViT', year: 2022, who: 'Matthias Minderer et al., Google Research', lane: 'Detect', col: 8, row: 2, attention: true,
+    idea: 'Starts from a ViT and a text transformer trained together to match pictures with their captions, then gives every output patch a box. Your words go through the text side, so the labels are whatever you type instead of a fixed list.',
+    runs: ['Picture, stretched to 768 × 768 × 3, plus your words', '576 patches of 32 × 32 through 12 transformer layers (ViT-B/32); each phrase through a text transformer', 'Each patch gets a box and a vector, compared with each phrase\'s vector', '576 boxes, each with one score per phrase'],
+    from: [['vit', 'Its image side: the picture cut into patches and read by a transformer'], ['detr', 'Its training: each real object is matched to exactly one predicted box, as in DETR, but without DETR\'s decoder']],
+    paper: arxiv('2205.06230'), here: [['Lab lesson 9', link('lab', 'words')]],
   },
   {
     id: 'detr', name: 'DETR', year: 2020, who: 'Nicolas Carion et al., Facebook AI', lane: 'Detect', col: 7, row: 2, attention: true,
@@ -215,7 +222,7 @@ export const MODELS: ModelInfo[] = [
     size: 'Both models together: a 7.8 MB file',
     from: [['ssd', 'Its palm detector is a single-shot detector'], ['mobilenet', 'Light, phone-friendly layers']],
     paper: arxiv('2006.10214'),
-    here: [['Hand tracking', link('models', 'hand-tracking')], ['Lab lesson 6', link('lab', 'hands')]],
+    here: [['Hand tracking', link('models', 'hand-tracking')], ['Lab lesson 6', link('lab', 'hands')], ['Lab lesson 7', link('lab', 'signs')]],
   },
 ];
 

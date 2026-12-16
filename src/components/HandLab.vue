@@ -5,10 +5,11 @@ import { link } from '../router';
 import { smoothPoints, type P3 } from '../smoothing';
 import { deviceText, loadHandTracker, type Loaded } from '../vision';
 import LabStage from './lab/LabStage.vue';
+import { dot, drawSkeleton } from './lab/skeleton';
 import { drawTag, useStage } from './lab/stage';
 import FingerTable from './models/FingerTable.vue';
-import { BONES, NAMES, readHand, type P } from './models/hand';
-import { ACCENT, FINGER_COLOR, INK, two } from './models/shared';
+import { NAMES, readHand, type P } from './models/hand';
+import { ACCENT, two } from './models/shared';
 
 const props = defineProps<{ params: Record<string, number>; stream: MediaStream | null }>();
 const emit = defineEmits<{ camera: [] }>();
@@ -68,32 +69,9 @@ const pointText = computed(() => {
     `z = ${z.toFixed(3)}  (${side})`;
 });
 
-function line(ctx: CanvasRenderingContext2D, a: P3, b: P3, width: number, color: string) {
-  ctx.beginPath();
-  ctx.moveTo(a[0], a[1]);
-  ctx.lineTo(b[0], b[1]);
-  ctx.lineWidth = width;
-  ctx.strokeStyle = color;
-  ctx.stroke();
-}
-
-function dot(ctx: CanvasRenderingContext2D, p: P3, r: number, fill: string, stroke: string, width: number) {
-  ctx.beginPath();
-  ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.lineWidth = width;
-  ctx.strokeStyle = stroke;
-  ctx.stroke();
-}
-
 function drawHands(ctx: CanvasRenderingContext2D) {
-  ctx.lineCap = 'round';
   hands.value.forEach((h, n) => {
-    // A white edge under each bone keeps the colors readable on any background
-    for (const [a, b] of BONES) line(ctx, h.pts[a], h.pts[b], 7, 'rgb(255 255 255 / 0.85)');
-    for (const [a, b, f] of BONES) line(ctx, h.pts[a], h.pts[b], 3.5, f < 0 ? '#8a94a3' : FINGER_COLOR[f]);
-    h.pts.forEach(p => dot(ctx, p, 4, '#ffffff', INK, 1.5));
+    drawSkeleton(ctx, h.pts);
     const wrist = h.pts[0];
     drawTag(ctx, `${h.label} hand ${Math.round(h.score * 100)}%`, wrist[0] - 40, wrist[1] + 14);
     if (n === 0) {
@@ -104,9 +82,10 @@ function drawHands(ctx: CanvasRenderingContext2D) {
   });
 }
 
-// MediaPipe names the hand as if the picture were a mirrored selfie. The camera
-// view is mirrored before the model sees it, so its labels already fit; a photo
-// is not mirrored, so its labels are swapped back.
+// MediaPipe names each hand as it appears in the picture it is given: Google's
+// own tests expect "Right" for an unmirrored photo of a right hand. The camera
+// view is mirrored before the model sees it, which makes a right hand look like
+// a left one, so camera labels are swapped back. A photo is used as it is.
 const swap = (label: string) => ({ Left: 'Right', Right: 'Left' })[label] ?? label;
 
 function take(r: HandLandmarkerResult, still: boolean) {
@@ -114,7 +93,7 @@ function take(r: HandLandmarkerResult, still: boolean) {
   const amount = still ? 0 : props.params.smooth / 10;
   hands.value = r.landmarks.map((marks, i) => {
     const best = r.handedness[i]?.[0];
-    const label = still ? swap(best?.categoryName ?? '') : (best?.categoryName ?? '');
+    const label = still ? (best?.categoryName ?? '') : swap(best?.categoryName ?? '');
     const raw = marks.map((m): P3 => [m.x * w, m.y * h, m.z]);
     // Only mix in the last frame if it was the same hand in the same slot
     const before = !still && previous[i]?.label === label ? previous[i].pts : null;

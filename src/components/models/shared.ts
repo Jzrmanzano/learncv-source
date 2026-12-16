@@ -12,6 +12,9 @@ export const CLASS_COLOR: Record<string, string> = {
 /** Amber is light, so its tag needs dark text; the others take white */
 export const tagInk = (label: string) => (label === 'cup' ? INK : '#ffffff');
 
+/** Colors for labels the figures don't name in advance; all dark enough for white text */
+export const LABEL_COLORS = ['#d92d4a', '#2f5bd3', '#b45309', '#18794e', '#7a3fd1', '#0e7490', '#be185d', '#4d7c0f'];
+
 /** The five fingers get their own colors, thumb first */
 export const FINGER_COLOR = ['#d92d4a', '#2f5bd3', '#f2a516', '#18794e', '#7a3fd1'];
 
