@@ -22,7 +22,7 @@ export interface PixelLesson extends LessonBase {
 
 /** A lesson where a trained model reads the picture instead of a formula */
 export interface ModelLesson extends LessonBase {
-  model: 'hands' | 'signs' | 'objects' | 'words' | 'people' | 'cutouts' | 'teach';
+  model: 'hands' | 'signs' | 'objects' | 'words' | 'people' | 'cutouts' | 'teach' | 'classify';
 }
 
 export type Lesson = PixelLesson | ModelLesson;
@@ -210,6 +210,18 @@ export const LESSONS: Lesson[] = [
       return `brightness now ${now}\nbrightness ${p.gap} ${p.gap === 1 ? 'frame' : 'frames'} ago ${then}\n` +
         `change = |${now} − ${then}| = ${change}\n${change} ${change >= p.t ? '≥' : '<'} ${p.t}  ->  ${change >= p.t ? 'moved' : 'still'}`;
     },
+  },
+  {
+    name: 'Classify',
+    title: 'Naming the whole picture',
+    text: 'A whole trained network this time, backbone and head: the Classify head from Model families, for real. EfficientNet-Lite0 learned from about 1.3 million ImageNet photos. It reads a 224 × 224 copy of the picture and gives each of 1,000 categories a score. The scores add up to 1, and the answer is simply the biggest. There is no box: it names the whole picture, not where anything is.',
+    try: 'Show it a mug, a keyboard or a banana, then your own face: ImageNet has no category for a person, so see what it calls you. Tap the thing to cover it with a gray square and watch its score fall, then cover the background instead. Last, open a photo or take a still, and press Map where it looks.',
+    sliders: {
+      score: ['Lowest score that counts as an answer, %', 1, 99, 30],
+      top: ['Categories listed', 1, 10, 5],
+      cover: ['Cover size, % of the picture\'s width', 10, 50, 25],
+    },
+    model: 'classify',
   },
   {
     name: 'Teach',

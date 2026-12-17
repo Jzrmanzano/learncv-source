@@ -5,6 +5,7 @@ import CourseNav from '../components/course/CourseNav.vue';
 import StepTabs, { type StepGroup } from '../components/course/StepTabs.vue';
 import FinderLab from '../components/FinderLab.vue';
 import HandLab from '../components/HandLab.vue';
+import ClassifyLab from '../components/ClassifyLab.vue';
 import CutoutLab from '../components/CutoutLab.vue';
 import ImageViews from '../components/ImageViews.vue';
 import KernelEditor from '../components/KernelEditor.vue';
@@ -36,6 +37,7 @@ const further: Record<string, [string, string, string]> = {
   Convolution: ['Want to know how a network learns these numbers itself?', 'pixels-to-features', 'Read how kernels become features.'],
   Color: ['A model can learn a mask too, from far more than color.', 'segmentation', 'Read how segmentation works.'],
   Erode: ['The largest of a neighborhood is also how networks shrink their maps.', 'pixels-to-features', 'Read about pooling in networks.'],
+  Classify: ['The same backbone takes other heads, for boxes, masks or points.', 'model-families', 'Read how backbones and heads fit together.'],
   Teach: ['The 1,024 numbers are what a backbone hands to its head.', 'model-families', 'Read how backbones and heads fit together.'],
   Hands: ['Want to see what happens inside the model?', 'hand-tracking', 'Read how hand tracking works.'],
   Signs: ['Its 21 points come from the hand model in Tracking a hand.', 'hand-tracking', 'Read how hand tracking works.'],
@@ -98,6 +100,7 @@ onUnmounted(stopCamera);
       <PersonLab v-else-if="modelLesson === 'people'" :params="params" :stream="stream" />
       <CutoutLab v-else-if="modelLesson === 'cutouts'" :params="params" :stream="stream" />
       <TeachLab v-else-if="modelLesson === 'teach'" :params="params" :stream="stream" />
+      <ClassifyLab v-else-if="modelLesson === 'classify'" :params="params" :stream="stream" />
       <FinderLab v-else :params="params" :stream="stream" />
     </div>
     <div class="mx-auto max-w-6xl px-5 pt-8 pb-16">
