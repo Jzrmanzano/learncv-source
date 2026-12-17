@@ -24,7 +24,7 @@ const navLink = (on: boolean) => (on ? 'bg-ink text-white' : 'text-ink-soft hove
       </a>
       <nav aria-label="Main" class="flex gap-1 text-[0.95rem] font-semibold">
         <a :href="link('lab')" class="rounded-lg px-3 py-1.5 no-underline transition-colors" :class="navLink(section === 'lab')"
-          :aria-current="section === 'lab' ? 'page' : undefined">Lab</a>
+          :aria-current="section === 'lab' ? 'page' : undefined">Laboratory</a>
         <a :href="link('models')" class="rounded-lg px-3 py-1.5 no-underline transition-colors" :class="navLink(section === 'models')"
           :aria-current="section === 'models' ? 'page' : undefined">Models</a>
       </nav>
