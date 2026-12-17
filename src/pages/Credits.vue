@@ -20,7 +20,7 @@ const groups: { title: string; items: Credit[] }[] = [
     items: [
       {
         name: 'MediaPipe Tasks Vision', href: 'https://github.com/google-ai-edge/mediapipe', owner: 'Google',
-        license: 'Apache 2.0', licenseHref: APACHE, use: 'Runs the classifying, embedding, hand, object and segmentation models inside the page.',
+        license: 'Apache 2.0', licenseHref: APACHE, use: 'Runs the classifying, embedding, hand, pose, object and segmentation models inside the page.',
       },
       {
         name: 'Transformers.js', href: 'https://github.com/huggingface/transformers.js', owner: 'Hugging Face',
@@ -98,6 +98,20 @@ const models: ModelCredit[] = [
     paper: {
       authors: 'Fan Zhang, Valentin Bazarevsky, Andrey Vakunov, Andrei Tkachenka, George Sung, Chuo-Ling Chang and Matthias Grundmann.',
       title: 'MediaPipe Hands: On-device Real-time Hand Tracking.', venue: 'CVPR Workshop on Computer Vision for AR/VR, 2020.', arxiv: '2006.10214',
+    },
+  },
+  {
+    name: 'MediaPipe Pose Landmarker (lite)', by: 'Google', does: 'BlazePose GHUM 3D. It finds a person and places the 33 points, with a 3D guess for each, in', lessons: ['pose'], copy: UNCHANGED,
+    license: APACHE_LICENSE,
+    links: [
+      ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker', ''],
+      ['Model card', 'https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf', ', with its intended uses, limits and fairness results'],
+      ['Where Google publishes it', 'https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite', ', under the Apache License 2.0'],
+      ['Where this copy came from', 'models/NOTICE.txt', ', with its checksum'],
+    ],
+    paper: {
+      authors: 'Valentin Bazarevsky, Ivan Grishchenko, Karthik Raveendran, Tyler Zhu, Fan Zhang and Matthias Grundmann.',
+      title: 'BlazePose: On-device Real-time Body Pose tracking.', venue: 'CVPR Workshop on Computer Vision for AR/VR, 2020.', arxiv: '2006.10204',
     },
   },
   {

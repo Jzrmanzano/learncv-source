@@ -51,6 +51,13 @@ const PLAN: UnitPlan[] = [
     summary: 'The Find points head up close: a detector and a points model, working as a pair.',
     steps: ['read:hand-tracking', 'lab:hands', 'lab:signs'],
   },
+  {
+    id: 'pose',
+    title: 'Body pose',
+    under: 'model-families',
+    summary: 'The Find points head on a whole body: 33 points, the angles between them, and a counter built from two thresholds.',
+    steps: ['lab:pose'],
+  },
 ];
 
 export interface Unit {

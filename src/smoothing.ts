@@ -29,12 +29,15 @@ const mix = (old: number, now: number, keep: number) => old * keep + now * (1 - 
  * @param next   The 21 points the model returned for this frame.
  * @param amount How much to steady them, from 0 (use `next` as it is) to 0.9.
  *               It comes from the Smoothing slider divided by 10.
+ * @param size   The length speed is measured in. Left out, it is the palm,
+ *               for the 21 hand points; the body lesson passes the width of
+ *               the shoulders.
  * @returns The 21 points to draw and to read the gesture from.
  */
-export function smoothPoints(prev: P3[] | null, next: P3[], amount: number): P3[] {
+export function smoothPoints(prev: P3[] | null, next: P3[], amount: number, size?: number): P3[] {
   if (!prev || amount <= 0) return next;
   // Wrist to middle-finger knuckle, the same palm length the finger rules use
-  const palm = Math.hypot(next[9][0] - next[0][0], next[9][1] - next[0][1]) || 1;
+  const palm = size || Math.hypot(next[9][0] - next[0][0], next[9][1] - next[0][1]) || 1;
   return next.map((p, i): P3 => {
     const q = prev[i];
     const moved = Math.hypot(p[0] - q[0], p[1] - q[1]) / palm;

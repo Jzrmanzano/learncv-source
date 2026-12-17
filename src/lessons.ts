@@ -22,7 +22,7 @@ export interface PixelLesson extends LessonBase {
 
 /** A lesson where a trained model reads the picture instead of a formula */
 export interface ModelLesson extends LessonBase {
-  model: 'hands' | 'signs' | 'objects' | 'words' | 'people' | 'cutouts' | 'teach' | 'classify';
+  model: 'hands' | 'signs' | 'objects' | 'words' | 'people' | 'cutouts' | 'teach' | 'classify' | 'pose';
 }
 
 export type Lesson = PixelLesson | ModelLesson;
@@ -335,5 +335,17 @@ export const LESSONS: Lesson[] = [
       limit: ['Farthest that still votes, % of hand size', 5, 50, 20],
     },
     model: 'signs',
+  },
+  {
+    name: 'Pose',
+    title: 'Tracking a body',
+    text: 'The idea from Tracking a hand, on a whole body: a detector finds the person, then a second model places 33 points from the nose to the toes, each with a guess at its depth. Points are only the start. Three of them make an angle, and an angle with two thresholds makes a counter, the idea behind apps that count your exercise reps.',
+    try: 'Pick Left elbow and bend your arm slowly: the readout works the angle out from three points. Do five curls and watch the count. Then set both thresholds to 120 and hold your arm near 120°: the shaking alone adds reps, which is why a counter needs two thresholds with a gap between. Last, reach straight toward the camera. In the picture your arm looks short and the flat angle is far off; the 3D angle, from the model\'s depth guess, usually comes closer. Check the side view to see what it guessed, and remember it is a guess: it can be wrong the other way too.',
+    sliders: {
+      down: ['Bent: an angle under this, degrees', 20, 180, 90],
+      up: ['Straight: an angle over this, degrees', 20, 180, 150],
+      vis: ['Lowest visibility that counts, %', 0, 100, 50],
+    },
+    model: 'pose',
   },
 ];
