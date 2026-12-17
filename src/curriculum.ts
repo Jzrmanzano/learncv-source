@@ -27,8 +27,8 @@ const PLAN: UnitPlan[] = [
   {
     id: 'networks',
     title: 'How networks see',
-    summary: 'Networks that learn their own kernels, the families of models built on top of them, and a backbone you can teach in seconds.',
-    steps: ['read:pixels-to-features', 'read:model-families', 'lab:teach'],
+    summary: 'Networks that learn their own kernels, the families of models built on top of them, a classifier that names the whole picture, and a backbone you can teach in seconds.',
+    steps: ['read:pixels-to-features', 'read:model-families', 'lab:classify', 'lab:teach'],
   },
   {
     id: 'detection',

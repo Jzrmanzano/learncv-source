@@ -75,6 +75,20 @@ export const loadPersonSegmenter = once(async () => {
 });
 
 /**
+ * Loads the image classifier: EfficientNet-Lite0, backbone and head, which gives
+ * every one of ImageNet's 1,000 categories a score. All 1,000 come back, not only
+ * the best few, so the lesson can add them up.
+ */
+export const loadClassifier = once(async () => {
+  const { ImageClassifier } = await import('@mediapipe/tasks-vision');
+  return onBestDevice(delegate => ImageClassifier.createFromOptions(ENGINE, {
+    baseOptions: { modelAssetPath: file('efficientnet_lite0.tflite'), delegate },
+    runningMode: 'VIDEO',
+    maxResults: -1,
+  }));
+});
+
+/**
  * Loads the image embedder: MobileNetV3 Small without its last layer, so it
  * sums a picture up as 1,024 numbers instead of naming one of 1,000 categories
  */

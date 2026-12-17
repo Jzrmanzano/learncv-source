@@ -18,7 +18,7 @@ A short computer vision course that runs in your browser. It starts with a pictu
 
 ## The course
 
-Twenty steps in five units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
+Twenty-one steps in five units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
 
 | | Step | | What happens |
 | :-- | :-- | :-- | :-- |
@@ -31,10 +31,11 @@ Twenty steps in five units, taken in order. <kbd>Lab</kbd> steps run on your cam
 | 1.6 | [Finding edges](https://learncv.jstarmanzano.workers.dev/#/lab/edges) | <kbd>Lab</kbd> | Two Sobel kernels find where brightness changes |
 | 1.7 | [Erode and dilate: cleaning a mask](https://learncv.jstarmanzano.workers.dev/#/lab/erode) | <kbd>Lab</kbd> | The smallest or largest of the 3 × 3 neighbors, to remove specks and fill holes |
 | 1.8 | [Spotting motion](https://learncv.jstarmanzano.workers.dev/#/lab/motion) | <kbd>Lab</kbd> | Each pixel's change since a few frames ago, then a threshold |
-| **Unit 2** | **How networks see** | | *Networks that learn their own kernels, the model families built on them, and a backbone you can teach* |
+| **Unit 2** | **How networks see** | | *Networks that learn their own kernels, the model families built on them, a classifier that names the whole picture, and a backbone you can teach* |
 | 2.1 | [From pixels to features](https://learncv.jstarmanzano.workers.dev/#/models/pixels-to-features) | <kbd>Read</kbd> | Kernels a network learns instead of being given |
 | 2.2 | [Model families](https://learncv.jstarmanzano.workers.dev/#/models/model-families) | <kbd>Read</kbd> | How CNN, ResNet, YOLO, U-Net and the rest are related |
-| 2.3 | [Teach it your own things](https://learncv.jstarmanzano.workers.dev/#/lab/teach) | <kbd>Lab</kbd> | A backbone with no head: your examples and a vote, by features or by pixels |
+| 2.3 | [Naming the whole picture](https://learncv.jstarmanzano.workers.dev/#/lab/classify) | <kbd>Lab</kbd> | EfficientNet-Lite0 scores 1,000 categories; cover parts of the picture to map where it looks |
+| 2.4 | [Teach it your own things](https://learncv.jstarmanzano.workers.dev/#/lab/teach) | <kbd>Lab</kbd> | A backbone with no head: your examples and a vote, by features or by pixels |
 | **Unit 3** | **Object detection**, inside Model families | | *What is in the picture, and where* |
 | 3.1 | [Object detection](https://learncv.jstarmanzano.workers.dev/#/models/object-detection) | <kbd>Read</kbd> | Every cell guesses, weak guesses drop, duplicates go |
 | 3.2 | [Finding objects](https://learncv.jstarmanzano.workers.dev/#/lab/objects) | <kbd>Lab</kbd> | EfficientDet-Lite0 boxes 80 kinds of thing |
@@ -146,7 +147,8 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 
 | | By | License | Used in | Files here |
 | :-- | :-- | :-- | :-- | :-- |
-| [MobileNetV3 Small image embedder](https://developers.google.com/edge/mediapipe/solutions/vision/image_embedder) | Google | Apache 2.0 | 2.3 | Unchanged |
+| [EfficientNet-Lite0 image classifier](https://developers.google.com/edge/mediapipe/solutions/vision/image_classifier) | Google | Apache 2.0 | 2.3 | Unchanged |
+| [MobileNetV3 Small image embedder](https://developers.google.com/edge/mediapipe/solutions/vision/image_embedder) | Google | Apache 2.0 | 2.4 | Unchanged |
 | [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker) | Google | Apache 2.0 | 5.2, 5.3 | Unchanged |
 | [EfficientDet-Lite0](https://developers.google.com/edge/mediapipe/solutions/vision/object_detector) | Google | Apache 2.0 | 3.2 | Unchanged |
 | [OWL-ViT (ViT-B/32)](https://huggingface.co/google/owlvit-base-patch32) | Google Research | Apache 2.0 | 3.3 | **Changed**: one step in 32-bit floats, split in five parts |
@@ -169,6 +171,8 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 
 **Word-searching model.** [OWL-ViT (ViT-B/32)](https://huggingface.co/google/owlvit-base-patch32) by Google Research, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); [its source code](https://github.com/google-research/scenic/tree/main/scenic/projects/owl_vit) is also Apache 2.0. The files in `public/models/owlvit-base-patch32/` come from [Xenova's ONNX conversion](https://huggingface.co/Xenova/owlvit-base-patch32/tree/b75f4e52949639c3bb0b96546ea4149482f6e7ef) at a pinned revision. The configuration and tokenizer files are unchanged. The model file is **changed**: one step that used 64-bit floats, which ONNX Runtime Web cannot run, now uses 32-bit floats, with identical results. It is also split into five parts, because Cloudflare serves files of up to 25 MiB. `scripts/owlvit-model.mjs` makes both changes from the original, and [`public/models/NOTICE.txt`](public/models/NOTICE.txt) lists the checksums. Paper: Matthias Minderer, Alexey Gritsenko, Austin Stone, Maxim Neumann et al., *Simple Open-Vocabulary Object Detection with Vision Transformers*, ECCV 2022 ([arXiv:2205.06230](https://arxiv.org/abs/2205.06230)).
 
+**Image classification model.** [EfficientNet-Lite0](https://developers.google.com/edge/mediapipe/solutions/vision/image_classifier), as packaged for MediaPipe's Image Classifier by Google, which [publishes it under the Apache License 2.0](https://huggingface.co/litert-community/MediaPipe-ImageClassifier-EfficientNet-Lite0); [EfficientNet-Lite's source code](https://github.com/tensorflow/tpu/tree/master/models/official/efficientnet/lite) is also Apache 2.0. The model file in `public/models/` is the 32-bit one, included unchanged; see [`public/models/NOTICE.txt`](public/models/NOTICE.txt) for its source and checksum. `src/components/lab/imagenet.ts` is generated from the 1,000 labels packed inside it. It was trained on [ImageNet](https://www.image-net.org). Paper: Mingxing Tan and Quoc V. Le, *EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks*, ICML 2019 ([arXiv:1905.11946](https://arxiv.org/abs/1905.11946)).
+
 **Image embedding model.** [MobileNetV3 Small](https://developers.google.com/edge/mediapipe/solutions/vision/image_embedder), as packaged for MediaPipe's Image Embedder by Google, which [publishes it under the Apache License 2.0](https://huggingface.co/litert-community/MediaPipe-ImageEmbedder-MobileNet-V3-Small). The model file in `public/models/` is included unchanged; see [`public/models/NOTICE.txt`](public/models/NOTICE.txt) for its source and checksum. It was trained on [ImageNet](https://www.image-net.org) (Jia Deng et al., *ImageNet: A Large-Scale Hierarchical Image Database*, CVPR 2009). Paper: Andrew Howard, Mark Sandler, Grace Chu et al., *Searching for MobileNetV3*, ICCV 2019 ([arXiv:1905.02244](https://arxiv.org/abs/1905.02244)).
 
 **Person segmentation model.** [MediaPipe Selfie Segmentation](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter), the square 256 × 256 model, by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The model file in `public/models/` is included unchanged; see [`public/models/NOTICE.txt`](public/models/NOTICE.txt) for its source and checksum. There is no paper; its [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf) (Tingbo Hou, Siargey Pisarchyk and Karthik Raveendran, May 2021) describes how it was built and its fairness results, which the Segmentation reading quotes.
@@ -181,7 +185,7 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 
 | Project | Owner | License | Used for |
 | :-- | :-- | :-- | :-- |
-| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | Google | Apache 2.0 | Running the embedding, hand, object and segmentation models in the page |
+| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | Google | Apache 2.0 | Running the classifying, embedding, hand, object and segmentation models in the page |
 | [Transformers.js](https://github.com/huggingface/transformers.js) | Hugging Face | Apache 2.0 | Reading typed words and running OWL-ViT in the page |
 | [ONNX Runtime Web](https://onnxruntime.ai) | Microsoft | MIT | The engine under Transformers.js |
 | [Vue](https://vuejs.org) | Evan You and Vue contributors | MIT | Pages and interactivity |

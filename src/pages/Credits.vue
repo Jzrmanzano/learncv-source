@@ -20,7 +20,7 @@ const groups: { title: string; items: Credit[] }[] = [
     items: [
       {
         name: 'MediaPipe Tasks Vision', href: 'https://github.com/google-ai-edge/mediapipe', owner: 'Google',
-        license: 'Apache 2.0', licenseHref: APACHE, use: 'Runs the embedding, hand, object and segmentation models inside the page.',
+        license: 'Apache 2.0', licenseHref: APACHE, use: 'Runs the classifying, embedding, hand, object and segmentation models inside the page.',
       },
       {
         name: 'Transformers.js', href: 'https://github.com/huggingface/transformers.js', owner: 'Hugging Face',
@@ -115,6 +115,21 @@ const models: ModelCredit[] = [
     project: {
       who: 'Sidney Trzepacz.', what: 'ASLNow!, a web app for learning ASL fingerspelling, which recorded these hands. 2023.',
       href: 'https://github.com/sid220/asl-now', linkText: 'github.com/sid220/asl-now',
+    },
+  },
+  {
+    name: 'EfficientNet-Lite0 image classifier', by: 'Google', does: 'Packaged for MediaPipe\'s Image Classifier, it gives each of ImageNet\'s 1,000 categories a score in', lessons: ['classify'], copy: UNCHANGED,
+    license: APACHE_LICENSE,
+    links: [
+      ['Google\'s guide to the model', 'https://developers.google.com/edge/mediapipe/solutions/vision/image_classifier', ''],
+      ['Where Google publishes it', 'https://huggingface.co/litert-community/MediaPipe-ImageClassifier-EfficientNet-Lite0', ', under the Apache License 2.0'],
+      ['EfficientNet-Lite source code', 'https://github.com/tensorflow/tpu/tree/master/models/official/efficientnet/lite', ', also Apache 2.0'],
+      ['ImageNet', 'https://www.image-net.org', ', the photos it learned from (Deng et al., CVPR 2009)'],
+      ['Where this copy came from', 'models/NOTICE.txt', ', with its checksum'],
+    ],
+    paper: {
+      authors: 'Mingxing Tan and Quoc V. Le.', title: 'EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks.',
+      venue: 'ICML 2019.', arxiv: '1905.11946',
     },
   },
   {

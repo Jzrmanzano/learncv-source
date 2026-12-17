@@ -173,6 +173,37 @@ Model card, for version 1 (Valentin Bazarevsky, Ben Hahn; March 2023):
 https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MagicTouch.pdf
 
 
+efficientnet_lite0.tflite
+
+MediaPipe Image Classifier, EfficientNet-Lite0, float32, version 1
+Copyright Google LLC. Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+The full license text ships with the site as licenses/mediapipe-LICENSE.txt.
+Google publishes the model under this license at
+https://huggingface.co/litert-community/MediaPipe-ImageClassifier-EfficientNet-Lite0
+EfficientNet-Lite's source code (github.com/tensorflow/tpu) is also Apache 2.0.
+
+The file is included unchanged, as downloaded from Google:
+https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite
+Last modified: 26 April 2023
+SHA-256: 6c7ab0a6e5dcbf38a8c33b960996a55a3b4300b36a018c4545801de3a3c8bde0
+Size: 18,582,189 bytes
+The same checksum is published for efficientnet_lite0_float32.tflite at the
+Hugging Face address above. Its 1,000 labels, packed inside the file as
+labels_without_background.txt, are copied into src/components/lab/imagenet.ts.
+
+Google's guide to the model:
+https://developers.google.com/edge/mediapipe/solutions/vision/image_classifier
+
+Trained on ImageNet (https://www.image-net.org). Paper:
+Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, Li Fei-Fei. "ImageNet: A
+Large-Scale Hierarchical Image Database." CVPR 2009.
+
+Paper:
+Mingxing Tan, Quoc V. Le. "EfficientNet: Rethinking Model Scaling for
+Convolutional Neural Networks." ICML 2019. https://arxiv.org/abs/1905.11946
+
+
 mobilenet_v3_small.tflite
 
 MediaPipe Image Embedder, MobileNet-V3 (small), float32, version 1
