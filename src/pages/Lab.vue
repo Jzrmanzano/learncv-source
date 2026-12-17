@@ -11,6 +11,7 @@ import ImageViews from '../components/ImageViews.vue';
 import KernelEditor from '../components/KernelEditor.vue';
 import ObjectLab from '../components/ObjectLab.vue';
 import PersonLab from '../components/PersonLab.vue';
+import PoseLab from '../components/PoseLab.vue';
 import SignLab from '../components/SignLab.vue';
 import TeachLab from '../components/TeachLab.vue';
 import { stepFor, UNITS, unitPath } from '../curriculum';
@@ -41,6 +42,7 @@ const further: Record<string, [string, string, string]> = {
   Teach: ['The 1,024 numbers are what a backbone hands to its head.', 'model-families', 'Read how backbones and heads fit together.'],
   Hands: ['Want to see what happens inside the model?', 'hand-tracking', 'Read how hand tracking works.'],
   Signs: ['Its 21 points come from the hand model in Tracking a hand.', 'hand-tracking', 'Read how hand tracking works.'],
+  Pose: ['It is built like the hand model: a detector, then a points model.', 'hand-tracking', 'Read how hand tracking works.'],
   Objects: ['Want to step through what a detector does?', 'object-detection', 'Read how object detection works.'],
   Words: ['Thresholds, overlap and duplicates work as in any detector.', 'object-detection', 'Read how object detection works.'],
   People: ['Want to see how a model scores every pixel?', 'segmentation', 'Read how segmentation works.'],
@@ -101,6 +103,7 @@ onUnmounted(stopCamera);
       <CutoutLab v-else-if="modelLesson === 'cutouts'" :params="params" :stream="stream" />
       <TeachLab v-else-if="modelLesson === 'teach'" :params="params" :stream="stream" />
       <ClassifyLab v-else-if="modelLesson === 'classify'" :params="params" :stream="stream" />
+      <PoseLab v-else-if="modelLesson === 'pose'" :params="params" :stream="stream" />
       <FinderLab v-else :params="params" :stream="stream" />
     </div>
     <div class="mx-auto max-w-6xl px-5 pt-8 pb-16">

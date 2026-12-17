@@ -48,6 +48,19 @@ export const loadHandTracker = once(async () => {
   }));
 });
 
+/**
+ * Loads the pose model, BlazePose's lite version: a person detector and a
+ * points model, bundled in one file, which place 33 points on one body
+ */
+export const loadPoseTracker = once(async () => {
+  const { PoseLandmarker } = await import('@mediapipe/tasks-vision');
+  return onBestDevice(delegate => PoseLandmarker.createFromOptions(ENGINE, {
+    baseOptions: { modelAssetPath: file('pose_landmarker_lite.task'), delegate },
+    runningMode: 'VIDEO',
+    numPoses: 1,
+  }));
+});
+
 /** Boxes scoring below this never reach the page; the lesson's own threshold works above it */
 export const DETECTOR_FLOOR = 0.05;
 /** The most boxes the detector returns, kept or not */

@@ -22,7 +22,7 @@ const PLAN: UnitPlan[] = [
     id: 'basics',
     title: 'Image basics',
     summary: 'A picture as a grid of numbers, and the hand-written formulas that change it. No trained model yet.',
-    steps: ['lab:pixels', 'lab:grayscale', 'lab:threshold', 'lab:color', 'lab:convolution', 'lab:edges', 'lab:erode', 'lab:motion'],
+    steps: ['lab:pixels', 'lab:grayscale', 'lab:threshold', 'lab:color', 'lab:convolution', 'lab:edges', 'lab:median', 'lab:erode', 'lab:motion'],
   },
   {
     id: 'networks',
@@ -50,6 +50,13 @@ const PLAN: UnitPlan[] = [
     under: 'model-families',
     summary: 'The Find points head up close: a detector and a points model, working as a pair.',
     steps: ['read:hand-tracking', 'lab:hands', 'lab:signs'],
+  },
+  {
+    id: 'pose',
+    title: 'Body pose',
+    under: 'model-families',
+    summary: 'The Find points head on a whole body: 33 points, the angles between them, and a counter built from two thresholds.',
+    steps: ['lab:pose'],
   },
 ];
 

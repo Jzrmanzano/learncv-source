@@ -18,7 +18,7 @@ A short computer vision course that runs in your browser. It starts with a pictu
 
 ## The course
 
-Twenty-one steps in five units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
+Twenty-three steps in six units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
 
 | | Step | | What happens |
 | :-- | :-- | :-- | :-- |
@@ -29,8 +29,9 @@ Twenty-one steps in five units, taken in order. <kbd>Lab</kbd> steps run on your
 | 1.4 | [Picking by color](https://learncv.jstarmanzano.workers.dev/#/lab/color) | <kbd>Lab</kbd> | Keep the pixels whose hue, their angle on the color wheel, is near the one you pick |
 | 1.5 | [Convolution: looking at neighbors](https://learncv.jstarmanzano.workers.dev/#/lab/convolution) | <kbd>Lab</kbd> | Slide a 3 × 3 grid of weights over every pixel |
 | 1.6 | [Finding edges](https://learncv.jstarmanzano.workers.dev/#/lab/edges) | <kbd>Lab</kbd> | Two Sobel kernels find where brightness changes |
-| 1.7 | [Erode and dilate: cleaning a mask](https://learncv.jstarmanzano.workers.dev/#/lab/erode) | <kbd>Lab</kbd> | The smallest or largest of the 3 × 3 neighbors, to remove specks and fill holes |
-| 1.8 | [Spotting motion](https://learncv.jstarmanzano.workers.dev/#/lab/motion) | <kbd>Lab</kbd> | Each pixel's change since a few frames ago, then a threshold |
+| 1.7 | [Median: wiping out specks](https://learncv.jstarmanzano.workers.dev/#/lab/median) | <kbd>Lab</kbd> | The middle of the sorted neighbors removes specks that an average only smears |
+| 1.8 | [Erode and dilate: cleaning a mask](https://learncv.jstarmanzano.workers.dev/#/lab/erode) | <kbd>Lab</kbd> | The smallest or largest of the 3 × 3 neighbors, to remove specks and fill holes |
+| 1.9 | [Spotting motion](https://learncv.jstarmanzano.workers.dev/#/lab/motion) | <kbd>Lab</kbd> | Each pixel's change since a few frames ago, then a threshold |
 | **Unit 2** | **How networks see** | | *Networks that learn their own kernels, the model families built on them, a classifier that names the whole picture, and a backbone you can teach* |
 | 2.1 | [From pixels to features](https://learncv.jstarmanzano.workers.dev/#/models/pixels-to-features) | <kbd>Read</kbd> | Kernels a network learns instead of being given |
 | 2.2 | [Model families](https://learncv.jstarmanzano.workers.dev/#/models/model-families) | <kbd>Read</kbd> | How CNN, ResNet, YOLO, U-Net and the rest are related |
@@ -48,6 +49,8 @@ Twenty-one steps in five units, taken in order. <kbd>Lab</kbd> steps run on your
 | 5.1 | [Hand tracking](https://learncv.jstarmanzano.workers.dev/#/models/hand-tracking) | <kbd>Read</kbd> | Why a hand takes two models, and how 21 points become a gesture |
 | 5.2 | [Tracking a hand](https://learncv.jstarmanzano.workers.dev/#/lab/hands) | <kbd>Lab</kbd> | MediaPipe places 21 points on your hand |
 | 5.3 | [Reading sign language letters](https://learncv.jstarmanzano.workers.dev/#/lab/signs) | <kbd>Lab</kbd> | Your hand, matched against 2,122 example hands |
+| **Unit 6** | **Body pose**, inside Model families | | *The Find points head on a whole body* |
+| 6.1 | [Tracking a body](https://learncv.jstarmanzano.workers.dev/#/lab/pose) | <kbd>Lab</kbd> | 33 points, the angle at a joint worked out in 3D, and a rep counter with two thresholds |
 
 ### Inside a step
 
@@ -150,6 +153,7 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 | [EfficientNet-Lite0 image classifier](https://developers.google.com/edge/mediapipe/solutions/vision/image_classifier) | Google | Apache 2.0 | 2.3 | Unchanged |
 | [MobileNetV3 Small image embedder](https://developers.google.com/edge/mediapipe/solutions/vision/image_embedder) | Google | Apache 2.0 | 2.4 | Unchanged |
 | [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker) | Google | Apache 2.0 | 5.2, 5.3 | Unchanged |
+| [MediaPipe Pose Landmarker (lite)](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker) | Google | Apache 2.0 | 6.1 | Unchanged |
 | [EfficientDet-Lite0](https://developers.google.com/edge/mediapipe/solutions/vision/object_detector) | Google | Apache 2.0 | 3.2 | Unchanged |
 | [OWL-ViT (ViT-B/32)](https://huggingface.co/google/owlvit-base-patch32) | Google Research | Apache 2.0 | 3.3 | **Changed**: one step in 32-bit floats, split in five parts |
 | [MediaPipe Selfie Segmentation](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter) | Google | Apache 2.0 | 4.2 | Unchanged |
@@ -164,6 +168,8 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 <br>
 
 **Hand tracking model.** [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker) by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The model file in `public/models/` is included unchanged; see [`public/models/NOTICE.txt`](public/models/NOTICE.txt) for its source and checksum. Paper: Fan Zhang, Valentin Bazarevsky, Andrey Vakunov, Andrei Tkachenka, George Sung, Chuo-Ling Chang and Matthias Grundmann, *MediaPipe Hands: On-device Real-time Hand Tracking*, CVPR Workshop on Computer Vision for AR/VR, 2020 ([arXiv:2006.10214](https://arxiv.org/abs/2006.10214)).
+
+**Body pose model.** [MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker), the lite version of BlazePose GHUM 3D, by Google, which [publishes it under the Apache License 2.0](https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite). The model file in `public/models/` is included unchanged; see [`public/models/NOTICE.txt`](public/models/NOTICE.txt) for its source and checksum, and the [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf) for its intended uses, limits and fairness results. Paper: Valentin Bazarevsky, Ivan Grishchenko, Karthik Raveendran, Tyler Zhu, Fan Zhang and Matthias Grundmann, *BlazePose: On-device Real-time Body Pose tracking*, CVPR Workshop on Computer Vision for AR/VR, 2020 ([arXiv:2006.10204](https://arxiv.org/abs/2006.10204)).
 
 **Sign language letters.** The [ASLNow! fingerspelling dataset](https://huggingface.co/datasets/sid220/asl-now-fingerspelling) by Sidney Trzepacz, under the MIT License (its card says so; the license text is the one in [ASLNow!'s source code](https://github.com/sid220/asl-now) and ships as `third_party/aslnow/LICENSE`). Its 2,122 hands, recorded with MediaPipe's Hand Landmarker, are the examples the sign language letters lesson compares your hand with. They are **changed**: `scripts/asl-letters.mjs` turns each hand into the shape the lesson compares (wrist at 0, 0, scaled to one size, without depth) and stores it as one byte per number in `public/models/asl-letters/`. [`public/models/NOTICE.txt`](public/models/NOTICE.txt) gives the pinned revision and checksums.
 
@@ -185,7 +191,7 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 
 | Project | Owner | License | Used for |
 | :-- | :-- | :-- | :-- |
-| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | Google | Apache 2.0 | Running the classifying, embedding, hand, object and segmentation models in the page |
+| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | Google | Apache 2.0 | Running the classifying, embedding, hand, pose, object and segmentation models in the page |
 | [Transformers.js](https://github.com/huggingface/transformers.js) | Hugging Face | Apache 2.0 | Reading typed words and running OWL-ViT in the page |
 | [ONNX Runtime Web](https://onnxruntime.ai) | Microsoft | MIT | The engine under Transformers.js |
 | [Vue](https://vuejs.org) | Evan You and Vue contributors | MIT | Pages and interactivity |
