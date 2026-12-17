@@ -1,4 +1,4 @@
-import { at, clamp, convolve, erodeDilate, gray, H, hue, hueGap, near, W, type RGB } from './image';
+import { around, at, clamp, convolve, erodeDilate, gray, H, hue, hueGap, near, smoothed, speckAt, W, type RGB } from './image';
 
 interface LessonBase {
   name: string;
@@ -38,6 +38,8 @@ const grid = (fn: (i: number, j: number) => string) => [-1, 0, 1].map(j => [-1, 
 // Colors for what a step changed, from the readings' diverging scale: orange taken away, blue added
 const REMOVED: RGB = [224, 98, 16];
 const ADDED: RGB = [33, 102, 172];
+/** The line between the average and the median in the Median lesson, in the course's accent */
+const DIVIDE: RGB = [14, 124, 112];
 
 /** Whether the Color lesson keeps a pixel: colorful enough, and its hue near the one picked */
 const keepsHue = (c: ReturnType<typeof hue>, p: Record<string, number>) =>
@@ -160,9 +162,43 @@ export const LESSONS: Lesson[] = [
     },
   },
   {
+    name: 'Median',
+    title: 'Median: wiping out specks',
+    text: 'Blur, in Convolution, takes the average of the nine neighbors. One white speck pulls that average up, so instead of going away it spreads into a gray smudge. The median takes the middle instead: sort the nine numbers and keep the fifth. A speck lands at one end of the sorted list and never reaches the middle, so it simply disappears. Here a share of the pixels are pure white or black, as a faulty camera leaves them, with the average left of the divide and the median right of it.',
+    try: 'Set the neighborhood to 0 to see the specks, then back to 1. Point at a speck on each side of the divide: in the sorted list it sits at one end, so the median skips it, while the average lets it pull. Drag the divide across the triangle: the average softens its edges, the median keeps them sharp. Then set the neighborhood to 3: the median rounds off the square\'s corners and the triangle\'s tip, because at a corner most of the neighbors are background. Last, push the specks to 40%: where most of a neighborhood is specks, they reach the middle and get through.',
+    sliders: {
+      specks: ['Specks, % of pixels', 0, 40, 10],
+      size: ['Neighborhood, pixels each way', 0, 3, 1],
+      split: ['Divide: average left, median right', 0, W, W / 2],
+    },
+    pixel: (d, x, y, p) => {
+      if (x === p.split) return DIVIDE;
+      const s = smoothed(d, p.specks / 100, p.size), m = x < p.split ? s.average : s.median, i = at(x, y);
+      return [m[i], m[i + 1], m[i + 2]];
+    },
+    explain: (d, x, y, p, o) => {
+      const r = p.size, amount = p.specks / 100, here = speckAt(x, y, amount);
+      if (!r) return `pixel (${x}, ${y}), neighborhood 0: no filter\nred ${o[0]}${here ? `, a ${here} speck` : ''}`;
+      const side = 2 * r + 1, n = side * side, mid = n >> 1, values = around(d, x, y, r, amount, 0);
+      const isSpeck = (k: number) => speckAt(Math.max(0, Math.min(W - 1, x + (k % side) - r)), Math.max(0, Math.min(H - 1, y + Math.floor(k / side) - r)), amount);
+      const rows = Array.from({ length: side }, (_, j) =>
+        values.slice(j * side, (j + 1) * side).map((v, i) => fmt(v) + (isSpeck(j * side + i) ? '*' : ' ')).join('')).join('\n');
+      const sorted = [...values].sort((a, b) => a - b), sum = values.reduce((a, b) => a + b, 0);
+      // All nine fit on a line; of 25 or 49, the two ends and the middle, so the readout stays short
+      const marked = sorted.map((v, k) => (k === mid ? `[${v}]` : String(v)));
+      const list = n <= 9 ? marked : [...marked.slice(0, 3), '…', ...marked.slice(mid - 2, mid + 3), '…', ...marked.slice(-3)];
+      const verdict = x === p.split ? 'on the divide itself'
+        : x < p.split ? `left of the divide: the average  ->  red ${o[0]}` : `right of the divide: the median  ->  red ${o[0]}`;
+      return `red around (${x}, ${y}), ${side} × ${side}, * is a speck:\n${rows}\n\n` +
+        `sorted${n > 9 ? ', ends and middle' : ''}: ${list.join(' ')}\n` +
+        `median, the ${mid + 1}th of ${n} = ${sorted[mid]}\n` +
+        `average = ${sum.toLocaleString('en-US')} ÷ ${n} = ${Math.round(sum / n)}\n\n${verdict}`;
+    },
+  },
+  {
     name: 'Erode',
     title: 'Erode and dilate: cleaning a mask',
-    text: 'A threshold leaves specks and holes. Erode looks at the same 3 × 3 neighbors as convolution, but instead of a weighted sum it takes the smallest: a pixel stays white only if all nine are white. Dilate takes the largest. Here the dark shapes are the white part of the mask, and a few pixels are flipped at random, as camera noise would.',
+    text: 'A threshold leaves specks and holes. Erode sorts the same 3 × 3 neighbors as the median, but keeps the smallest instead of the middle: a pixel stays white only if all nine are white. Dilate takes the largest. Here the dark shapes are the white part of the mask, and a few pixels are flipped at random, as camera noise would.',
     try: 'Set Erode to 1: the white specks vanish, but every shape loses a pixel all round, and orange shows what went. Then Dilate 1 grows the shapes back, and the specks stay gone, because nothing is left of them to grow. This pair is called opening. The black holes inside the shapes come back too: filling them takes the other order, dilate first, called closing.',
     sliders: {
       t: ['Darker than this counts', 0, 255, 128],

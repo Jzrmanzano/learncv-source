@@ -18,7 +18,7 @@ A short computer vision course that runs in your browser. It starts with a pictu
 
 ## The course
 
-Twenty-one steps in five units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
+Twenty-two steps in five units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
 
 | | Step | | What happens |
 | :-- | :-- | :-- | :-- |
@@ -29,8 +29,9 @@ Twenty-one steps in five units, taken in order. <kbd>Lab</kbd> steps run on your
 | 1.4 | [Picking by color](https://learncv.jstarmanzano.workers.dev/#/lab/color) | <kbd>Lab</kbd> | Keep the pixels whose hue, their angle on the color wheel, is near the one you pick |
 | 1.5 | [Convolution: looking at neighbors](https://learncv.jstarmanzano.workers.dev/#/lab/convolution) | <kbd>Lab</kbd> | Slide a 3 × 3 grid of weights over every pixel |
 | 1.6 | [Finding edges](https://learncv.jstarmanzano.workers.dev/#/lab/edges) | <kbd>Lab</kbd> | Two Sobel kernels find where brightness changes |
-| 1.7 | [Erode and dilate: cleaning a mask](https://learncv.jstarmanzano.workers.dev/#/lab/erode) | <kbd>Lab</kbd> | The smallest or largest of the 3 × 3 neighbors, to remove specks and fill holes |
-| 1.8 | [Spotting motion](https://learncv.jstarmanzano.workers.dev/#/lab/motion) | <kbd>Lab</kbd> | Each pixel's change since a few frames ago, then a threshold |
+| 1.7 | [Median: wiping out specks](https://learncv.jstarmanzano.workers.dev/#/lab/median) | <kbd>Lab</kbd> | The middle of the sorted neighbors removes specks that an average only smears |
+| 1.8 | [Erode and dilate: cleaning a mask](https://learncv.jstarmanzano.workers.dev/#/lab/erode) | <kbd>Lab</kbd> | The smallest or largest of the 3 × 3 neighbors, to remove specks and fill holes |
+| 1.9 | [Spotting motion](https://learncv.jstarmanzano.workers.dev/#/lab/motion) | <kbd>Lab</kbd> | Each pixel's change since a few frames ago, then a threshold |
 | **Unit 2** | **How networks see** | | *Networks that learn their own kernels, the model families built on them, a classifier that names the whole picture, and a backbone you can teach* |
 | 2.1 | [From pixels to features](https://learncv.jstarmanzano.workers.dev/#/models/pixels-to-features) | <kbd>Read</kbd> | Kernels a network learns instead of being given |
 | 2.2 | [Model families](https://learncv.jstarmanzano.workers.dev/#/models/model-families) | <kbd>Read</kbd> | How CNN, ResNet, YOLO, U-Net and the rest are related |
