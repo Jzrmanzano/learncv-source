@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { link } from '../router';
+import { CALIBRATION, depthAt, JET, jetStep, meters, num, onScale, scaleOf, ticksOf, type Scale } from '../depth';
 import { deviceText, type Loaded } from '../vision';
 import { depthInput, firstMb, loadYolo, YOLO, type Yolo } from '../yolo';
 import LabStage from './lab/LabStage.vue';
@@ -9,38 +10,17 @@ import { ACCENT } from './models/shared';
 
 const props = defineProps<{ params: Record<string, number>; stream: MediaStream | null }>();
 
-/**
- * OpenCV's JET colors, the ones Ultralytics' depth plots use: 256 steps, three
- * bytes each, from dark blue (0) through cyan, green and yellow to dark red (255).
- */
-const JET = (() => {
-  const lut = new Uint8ClampedArray(256 * 3);
-  const ramp = (x: number, peak: number) => 255 * Math.min(1, Math.max(0, 1.5 - Math.abs(4 * x - peak)));
-  for (let i = 0; i < 256; i++) lut.set([ramp(i / 255, 3), ramp(i / 255, 2), ramp(i / 255, 1)], i * 3);
-  return lut;
-})();
 const jet = (i: number) => `rgb(${JET[i * 3]} ${JET[i * 3 + 1]} ${JET[i * 3 + 2]})`;
 /** The legend runs from near at the left to far at the right: JET backward, red to blue */
 const GRADIENT = `linear-gradient(to right, ${Array.from({ length: 9 }, (_, k) => jet(Math.round(255 * (1 - k / 8)))).join(', ')})`;
-/** Round distances, in meters, that the legend may mark between its two ends */
-const NICE = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 7, 10, 15, 20, 30, 50, 100];
-/**
- * The calibration inside this model file: meters = e^(L − 0.194), where L is
- * the network's own answer, the logarithm of the distance. The exported file
- * applies it already; the readout undoes it to show the step.
- */
-const CALIBRATION = 0.19384765625;
 
 const canvas = useTemplateRef('canvas');
 const model = shallowRef<Loaded<Yolo> | null>(null);
 const loadError = ref('');
 /** The model's latest answer: meters for every pixel of its n × n copy of the picture, row by row */
 let depth: Float32Array | null = null;
-/**
- * The color scale for that answer, in 1 ÷ meters: `lo` is the blue end, the
- * farthest, and `hi` the red end, the nearest
- */
-const scale = shallowRef<{ lo: number; hi: number } | null>(null);
+/** The color scale for that answer */
+const scale = shallowRef<Scale | null>(null);
 const picked = ref<[number, number] | null>(null);
 const pickedDepth = ref<number | null>(null);
 
@@ -67,37 +47,13 @@ const stage = useStage(canvas, () => props.stream, {
   },
 });
 
-/**
- * Ultralytics' color scale for a depth map: 1 ÷ distance, from its 2nd to its
- * 98th percentile, so a few stray pixels can't squash the colors of the rest.
- * Pixels with no distance (0 or less) take no part.
- */
-function scaleOf(d: Float32Array) {
-  const inv = new Float32Array(Math.ceil(d.length / 7));
-  let k = 0;
-  for (let i = 0; i < d.length; i += 7) if (d[i] > 0) inv[k++] = 1 / d[i]; // every 7th pixel is plenty
-  if (!k) return null;
-  const sorted = inv.subarray(0, k).sort(), at = (q: number) => sorted[Math.floor(q * (k - 1))];
-  const lo = at(0.02);
-  return { lo, hi: Math.max(at(0.98), lo + 1e-6) }; // a flat picture still gets a scale
-}
 
-/** Where a distance in meters sits on the color scale: 0 is blue, the far end, and 1 red, the near end */
-const onScale = (m: number, s: { lo: number; hi: number }) => (1 / m - s.lo) / (s.hi - s.lo);
 
 const status = computed(() => ({
   device: deviceText(`${YOLO.depth.name} model`, model.value, loadError.value, firstMb('depth')),
   ready: !!model.value,
   error: loadError.value,
 }));
-
-/** The model's distance at a picture pixel, blended from the four nearest pixels of its n × n answer */
-function depthAt(x: number, y: number, w: number, h: number) {
-  const d = depth!, clamp = (v: number) => Math.min(n - 1, Math.max(0, v));
-  const u = clamp(((x + 0.5) * n) / w - 0.5), v = clamp(((y + 0.5) * n) / h - 0.5);
-  const u0 = Math.floor(u), v0 = Math.floor(v), u1 = Math.min(n - 1, u0 + 1), v1 = Math.min(n - 1, v0 + 1), tu = u - u0, tv = v - v0;
-  return (d[v0 * n + u0] * (1 - tu) + d[v0 * n + u1] * tu) * (1 - tv) + (d[v1 * n + u0] * (1 - tu) + d[v1 * n + u1] * tu) * tv;
-}
 
 const map = document.createElement('canvas');
 
@@ -116,7 +72,7 @@ function paint(ctx: CanvasRenderingContext2D) {
     const d = depth[i], o = i * 4;
     px[o + 3] = 255;
     if (!(d > 0)) continue; // no distance: left black, as Ultralytics leaves it
-    const k = Math.floor(Math.min(1, Math.max(0, onScale(d, s))) * 255) * 3; // past either end, that end's color
+    const k = jetStep(d, s) * 3; // past either end, that end's color
     px[o] = JET[k];
     px[o + 1] = JET[k + 1];
     px[o + 2] = JET[k + 2];
@@ -130,7 +86,7 @@ function paint(ctx: CanvasRenderingContext2D) {
 
   if (!picked.value) return;
   const [x, y] = picked.value;
-  pickedDepth.value = depthAt(x, y, w, h);
+  pickedDepth.value = depthAt(depth, n, x, y, w, h);
   ctx.lineWidth = 3.5;
   ctx.strokeStyle = '#ffffff';
   ctx.strokeRect(x - 5, y - 5, 11, 11);
@@ -146,25 +102,8 @@ function pick(e: PointerEvent) {
   stage.redraw();
 }
 
-/** A distance as a student would say it: no more digits than an estimate deserves */
-const meters = (d: number) => `${d < 10 ? d.toFixed(1) : Math.round(d)} m`;
-
-/** A legend number: meters without the unit, the heading gives it, and enough digits to sit apart from the round marks */
-const num = (d: number) => (d < 1 ? d.toFixed(2) : d < 10 ? d.toFixed(1) : String(Math.round(d)));
-
-/**
- * The legend's marks between its two ends: round distances, placed where they
- * fall on the 1 ÷ distance scale, so they crowd toward the far end
- */
-const ticks = computed(() => {
-  const s = scale.value, marks: { m: number; left: number }[] = [];
-  if (!s) return marks;
-  for (const m of NICE) {
-    const left = 1 - onScale(m, s); // near is at the left
-    if (left > 0.15 && left < 0.85 && marks.every(t => left - t.left > 0.12)) marks.push({ m, left }); // clear of the end labels and each other
-  }
-  return marks;
-});
+/** The legend's marks between its two ends */
+const ticks = computed(() => (scale.value ? ticksOf(scale.value) : []));
 
 const pointText = computed(() => {
   const d = pickedDepth.value, p = picked.value, c = canvas.value, s = scale.value;

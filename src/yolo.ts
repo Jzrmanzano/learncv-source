@@ -137,7 +137,13 @@ export function useYolo(task: YoloTask, changed: () => void) {
 /** Where the picture sits in the model's square: square pixel = picture pixel × scale + (dx, dy) */
 export interface Fit { scale: number; dx: number; dy: number }
 
-const square = document.createElement('canvas');
+let square: HTMLCanvasElement | undefined;
+/** The n × n canvas the picture is drawn onto for the model, made on first use so this file also loads where there is no page, in the tests */
+function squareOf(n: number) {
+  square ??= document.createElement('canvas');
+  [square.width, square.height] = [n, n]; // also clears it, so a see-through photo shows nothing of the last picture
+  return square.getContext('2d', { willReadFrequently: true })!;
+}
 
 /**
  * The picture as the model takes it, prepared the way Ultralytics does. For
@@ -150,8 +156,7 @@ export function inputOf(c: HTMLCanvasElement, task: YoloTask): { input: Tensor; 
   const scale = task === 'classify' ? n / Math.min(w, h) : Math.min(n / w, n / h);
   const sw = Math.round(w * scale), sh = Math.round(h * scale);
   const dx = Math.round((n - sw) / 2 - 0.1), dy = Math.round((n - sh) / 2 - 0.1); // as Ultralytics rounds its padding
-  [square.width, square.height] = [n, n];
-  const g = square.getContext('2d', { willReadFrequently: true })!;
+  const g = squareOf(n);
   g.fillStyle = 'rgb(114 114 114)';
   g.fillRect(0, 0, n, n);
   g.imageSmoothingQuality = 'high';
@@ -166,8 +171,7 @@ export function inputOf(c: HTMLCanvasElement, task: YoloTask): { input: Tensor; 
  */
 export function depthInput(c: HTMLCanvasElement): Tensor {
   const n = YOLO.depth.input;
-  [square.width, square.height] = [n, n];
-  const g = square.getContext('2d', { willReadFrequently: true })!;
+  const g = squareOf(n);
   g.imageSmoothingQuality = 'high';
   g.drawImage(c, 0, 0, n, n);
   return planes(g, n);

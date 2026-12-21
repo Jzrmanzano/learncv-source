@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
@@ -153,4 +154,6 @@ function splitLargeFiles(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [vue(), tailwindcss(), securityPolicy(), thirdPartyLicenses(), splitLargeFiles()],
+  // npm test: the arithmetic in src/*.ts, checked in Node without a browser
+  test: { include: ['src/**/*.test.ts'] },
 });
