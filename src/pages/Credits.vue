@@ -338,6 +338,12 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
             Because it serves YOLO26, LearnCV's own code is released under the AGPL v3.0 too. The other parts listed here keep
             their own licenses, which allow that.
           </p>
+          <p class="mt-4">
+            The source code is on GitHub, at
+            <a :class="linkClass" href="https://github.com/Jzrmanzano/learncv-source">github.com/Jzrmanzano/learncv-source</a>, with the
+            scripts that made each model file this site serves from its original. You may copy it, change it and run your own
+            copy, under the same license.
+          </p>
         </div>
         <div>
           <h2 class="text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">Privacy</h2>
