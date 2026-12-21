@@ -7,6 +7,7 @@ import FinderLab from '../components/FinderLab.vue';
 import HandLab from '../components/HandLab.vue';
 import ClassifyLab from '../components/ClassifyLab.vue';
 import CutoutLab from '../components/CutoutLab.vue';
+import DepthLab from '../components/DepthLab.vue';
 import ImageViews from '../components/ImageViews.vue';
 import KernelEditor from '../components/KernelEditor.vue';
 import ObjectLab from '../components/ObjectLab.vue';
@@ -104,6 +105,7 @@ onUnmounted(stopCamera);
       <TeachLab v-else-if="modelLesson === 'teach'" :params="params" :stream="stream" />
       <ClassifyLab v-else-if="modelLesson === 'classify'" :params="params" :stream="stream" />
       <PoseLab v-else-if="modelLesson === 'pose'" :params="params" :stream="stream" />
+      <DepthLab v-else-if="modelLesson === 'depth'" :params="params" :stream="stream" />
       <FinderLab v-else :params="params" :stream="stream" />
     </div>
     <div class="mx-auto max-w-6xl px-5 pt-8 pb-16">

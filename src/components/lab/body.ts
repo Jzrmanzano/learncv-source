@@ -72,3 +72,16 @@ export function angleAt(a: V3, b: V3, c: V3, flat = false) {
   const cos = Math.max(-1, Math.min(1, dot / (lu * lv || 1)));
   return { u, v, products, dot, lu, lv, cos, degrees: (Math.acos(cos) * 180) / Math.PI };
 }
+
+/**
+ * Where YOLO26n-pose's 17 points, COCO's, sit in BlazePose's numbering: nose,
+ * eyes, ears, shoulders, elbows, wrists, hips, knees and ankles. COCO's point k
+ * is BlazePose's point COCO_IN_BLAZE[k], so the same joints work for both.
+ */
+export const COCO_IN_BLAZE: readonly number[] = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+
+/** The bones between COCO's points: the face's own, then BlazePose's body bones whose two ends COCO has */
+export const COCO_BONES: [number, number, Side][] = [
+  [0, 2, 'left'], [2, 7, 'left'], [0, 5, 'right'], [5, 8, 'right'],
+  ...BODY_BONES.filter(([i, j]) => i > 10 && COCO_IN_BLAZE.includes(i) && COCO_IN_BLAZE.includes(j)),
+];

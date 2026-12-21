@@ -4,10 +4,12 @@ import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue
 import { stopCamera } from '../camera';
 import { link } from '../router';
 import { deviceText, loadClassifier, type Loaded } from '../vision';
+import { firstMb, inputOf, useYolo, YOLO } from '../yolo';
 import { coverRect, mapPlaces, mattered, paintCover, type Place } from './lab/cover';
 import { IMAGENET_LABELS } from './lab/imagenet';
 import LabStage from './lab/LabStage.vue';
-import { useStage } from './lab/stage';
+import ModelSwitch from './lab/ModelSwitch.vue';
+import { drawTag, useStage } from './lab/stage';
 import { INK, signed, two } from './models/shared';
 
 const props = defineProps<{ params: Record<string, number>; stream: MediaStream | null }>();
@@ -77,12 +79,24 @@ const stage = useStage(canvas, () => props.stream, {
     }
   },
   detect(c, still) {
-    const m = classifier.value?.model;
-    if (!m || busy || mode !== (still ? 'IMAGE' : 'VIDEO')) return;
+    const m = classifier.value?.model, y = yolo.value?.model;
+    if (onYolo.value ? !y : !m || busy || mode !== (still ? 'IMAGE' : 'VIDEO')) return;
     if (plain.width !== c.width || plain.height !== c.height) [plain.width, plain.height] = [c.width, c.height];
     const g = plain.getContext('2d')!;
     g.clearRect(0, 0, c.width, c.height);
     g.drawImage(c, 0, 0);
+    if (onYolo.value && y) {
+      // Both inputs are taken now, before the cover is painted; YOLO answers later, one at a time
+      const first = cover.value ? inputOf(c, 'classify').input : null;
+      if (cover.value) paintCover(c.getContext('2d')!, cover.value, coverSize(c.width));
+      const second = inputOf(c, 'classify').input;
+      const read = (input: typeof second) => stage.timed(() => y.run(input)).then(([out]) => out.data as Float32Array);
+      return (async () => {
+        const b = first && (await read(first)), s = await read(second);
+        if (onYolo.value) [bare.value, scores.value] = [b, s];
+      })();
+    }
+    if (!m) return;
     // Each video frame needs a later time than the one before, even when read twice
     const read = () => stage.timed(() => scoresOf(still ? m.classify(c) : m.classifyForVideo(c, (lastTime = Math.max(performance.now(), lastTime + 1)))));
     if (cover.value) {
@@ -97,6 +111,37 @@ const stage = useStage(canvas, () => props.stream, {
     mapRun++;
   },
 });
+
+const { engine, yolo, yoloError, onYolo } = useYolo('classify', () => {
+  stage.ms.value = 0;
+  scores.value = bare.value = map.value = mapping.value = null; // the cover stays where it was
+  mapRun++;
+  stage.showPhoto();
+});
+
+/** LabStage's line about the model, for whichever one runs */
+const status = computed(() => onYolo.value
+  ? { device: deviceText(`${YOLO.classify.name} model`, yolo.value, yoloError.value, firstMb('classify')), ready: !!yolo.value, error: yoloError.value }
+  : { device: deviceText('classifier', classifier.value, loadError.value, 23), ready: !!classifier.value, error: loadError.value });
+
+/**
+ * Every category's score for a canvas, from whichever model runs, for the map;
+ * null while the model can't be asked. The picture is read when it is called.
+ */
+function reader(): ((cv: HTMLCanvasElement) => Promise<Float32Array>) | null {
+  if (onYolo.value) {
+    const y = yolo.value?.model;
+    return y ? async cv => (await y.run(inputOf(cv, 'classify').input))[0].data as Float32Array : null;
+  }
+  const m = classifier.value?.model;
+  return m && !busy && mode === 'IMAGE' ? async cv => scoresOf(m.classify(cv)) : null;
+}
+
+/** The middle square YOLO26n-cls reads, in canvas pixels; the rest is cut off */
+function middleSquare(w: number, h: number) {
+  const side = Math.min(w, h);
+  return { x: (w - side) / 2, y: (h - side) / 2, side };
+}
 
 // The scores, ranked
 
@@ -187,8 +232,8 @@ function removeCover() {
 // The map: the cover on every place in turn
 
 async function mapWhereItLooks() {
-  const m = classifier.value?.model, index = focus.value;
-  if (!m || index === null || busy || mode !== 'IMAGE' || stage.source.value !== 'photo' || mapping.value) return;
+  const read = reader(), index = focus.value;
+  if (!read || index === null || stage.source.value !== 'photo' || mapping.value) return;
   const run = ++mapRun;
   if (cover.value) removeCover(); // the map moves the cover itself
   const { width: w, height: h } = plain;
@@ -196,7 +241,7 @@ async function mapWhereItLooks() {
   [work.width, work.height] = [w, h];
   const g = work.getContext('2d')!, size = coverSize(w);
   g.drawImage(plain, 0, 0);
-  const base = scoresOf(m.classify(work))[index];
+  const base = (await read(work))[index];
   const { cols, rows, places } = mapPlaces(w, h);
   const heat = new Float32Array(places.length), covered = new Float32Array(places.length);
   map.value = null;
@@ -204,7 +249,7 @@ async function mapWhereItLooks() {
   for (const [k, p] of places.entries()) {
     g.drawImage(plain, 0, 0);
     paintCover(g, p, size);
-    covered[k] = scoresOf(m.classify(work))[index];
+    covered[k] = (await read(work))[index];
     heat[k] = mattered(base, covered[k]);
     mapping.value = { done: k + 1, total: places.length };
     await new Promise(requestAnimationFrame); // lets the page show the progress
@@ -245,6 +290,19 @@ function draw(ctx: CanvasRenderingContext2D) {
       });
     ctx.globalAlpha = 1;
   }
+  if (onYolo.value && c.width !== c.height) {
+    // The sides YOLO26n-cls never sees, dimmed
+    const sq = middleSquare(c.width, c.height);
+    ctx.fillStyle = 'rgb(15 23 41 / 0.55)';
+    if (c.width > c.height) {
+      ctx.fillRect(0, 0, sq.x, c.height);
+      ctx.fillRect(sq.x + sq.side, 0, c.width - sq.x - sq.side, c.height);
+    } else {
+      ctx.fillRect(0, 0, c.width, sq.y);
+      ctx.fillRect(0, sq.y + sq.side, c.width, c.height - sq.y - sq.side);
+    }
+    drawTag(ctx, 'cut off', 6, c.height - 28);
+  }
   if (cover.value) {
     const r = coverRect(cover.value, coverSize(c.width));
     ctx.lineWidth = 4;
@@ -258,7 +316,7 @@ function draw(ctx: CanvasRenderingContext2D) {
 
 const banner = computed(() => {
   if (!stage.source.value || loadError.value) return '';
-  if (!classifier.value) return 'Loading the classifier…';
+  if (!status.value.ready) return onYolo.value ? `Loading ${YOLO.classify.name}…` : 'Loading the classifier…';
   if (mapping.value) return `Covering place ${mapping.value.done} of ${mapping.value.total}…`;
   return '';
 });
@@ -295,16 +353,21 @@ onMounted(async () => {
 
 <template>
   <section id="views" class="fig lab-bench my-0" aria-label="Image classification">
+    <ModelSwitch v-model="engine" task="classify" :mediapipe="['EfficientNet-Lite0', 18_582_189]" />
     <LabStage :source="stage.source.value" :banner="banner" ask="Show the model one thing"
       ask-text="Turn on your camera, or open a photo of one thing, such as a mug, a plant, a pet or a shoe."
-      :device="deviceText('classifier', classifier, loadError, 23)" :state="loadError ? 'error' : classifier ? 'ready' : 'loading'"
+      :device="status.device" :state="status.error ? 'error' : status.ready ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
       <canvas ref="canvas" class="size-full touch-none object-contain" :class="stage.source.value ? (mapping ? 'cursor-wait' : 'cursor-crosshair') : ''"
         role="img" :aria-label="scores ? `The model says: ${headline}` : 'Camera or photo view'"
         @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up"></canvas>
     </LabStage>
     <div v-if="stage.source.value" class="flex flex-wrap items-center justify-between gap-2 text-sm">
-      <p class="text-ink-soft">Tap or drag on the picture to put the gray cover there.</p>
+      <p class="text-ink-soft">
+        Tap or drag on the picture to put the gray cover there.<template v-if="onYolo"> YOLO26n-cls reads only the middle
+          square, shrunk to 224 × 224, as Ultralytics prepares a picture: the dimmed sides are cut off, so a cover there
+          changes nothing.</template>
+      </p>
       <button v-if="cover" type="button" class="btn px-3 py-1.5" @click="removeCover">Remove the cover</button>
     </div>
   </section>
@@ -380,7 +443,11 @@ onMounted(async () => {
           <li class="flex items-center gap-2"><i class="size-3 shrink-0 rounded-sm" :style="{ background: signed(1, 1) }"></i>Covering it lowered the score: the model used this place</li>
           <li class="flex items-center gap-2"><i class="size-3 shrink-0 rounded-sm" :style="{ background: signed(-1, 1) }"></i>Covering it raised the score: this place was in the way</li>
         </ul>
-        <p class="mt-3 text-sm text-ink-soft">
+        <p v-if="onYolo" class="mt-3 text-sm text-ink-soft">
+          The gray is 127 for red, green and blue. YOLO26n-cls only divides every number by 255 before it reads them, so
+          to it the cover is 0.5 everywhere: a plain gray patch, which it can read as something in its own right.
+        </p>
+        <p v-else class="mt-3 text-sm text-ink-soft">
           The gray is 127 for red, green and blue. The model takes 127 from every number and divides by 128 before it reads
           them, so the cover becomes 0: it hides what was there without adding anything of its own.
         </p>
@@ -389,7 +456,7 @@ onMounted(async () => {
       <div>
         <h3 class="font-bold">The 1,000 things it can name</h3>
         <p class="mt-2 text-[0.95rem]">
-          It learned from ImageNet, so these are its only answers. 118 of them are breeds of dog, and none of them is a person.
+          Both models learned from ImageNet's 1,000 categories, in the same order, so these are their only answers. 118 of them are breeds of dog, and none of them is a person.
         </p>
         <label class="mt-3 grid gap-1.5">
           <span class="text-sm font-semibold">Is there a category for…</span>
@@ -415,7 +482,15 @@ onMounted(async () => {
         </template>
 
         <h3 class="mt-6 font-bold">From picture to 1,000 scores</h3>
-        <dl class="well mt-3 grid grid-cols-[auto_1fr] gap-x-4 px-4 py-3 font-mono text-[0.8rem] leading-relaxed">
+        <dl v-if="onYolo" class="well mt-3 grid grid-cols-[auto_1fr] gap-x-4 px-4 py-3 font-mono text-[0.8rem] leading-relaxed">
+          <dt>middle square, resized</dt><dd>224 × 224 × 3</dd>
+          <dt>backbone</dt><dd>7 × 7 × 256</dd>
+          <dt>head convolution</dt><dd>7 × 7 × 1,280</dd>
+          <dt>average each map</dt><dd>1,280</dd>
+          <dt>head</dt><dd>1,000 scores</dd>
+          <dt>softmax</dt><dd>they add up to 1</dd>
+        </dl>
+        <dl v-else class="well mt-3 grid grid-cols-[auto_1fr] gap-x-4 px-4 py-3 font-mono text-[0.8rem] leading-relaxed">
           <dt>picture, resized</dt><dd>224 × 224 × 3</dd>
           <dt>backbone</dt><dd>7 × 7 × 1,280</dd>
           <dt>average each map</dt><dd>1,280</dd>
@@ -424,7 +499,8 @@ onMounted(async () => {
         </dl>
         <p class="mt-3 text-[0.95rem]">
           The Classify head from Model families. In <a class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-2 hover:decoration-accent" :href="link('lab', 'objects')">Finding objects</a>,
-          EfficientDet-Lite0 is built on this same backbone, with a Detect head in place of this one.
+          <template v-if="onYolo">YOLO26n is built on nearly the same backbone, one pooling layer longer, with a Detect head in place of this one.</template>
+          <template v-else>EfficientDet-Lite0 is built on this same backbone, with a Detect head in place of this one.</template>
         </p>
       </div>
     </div>
@@ -435,6 +511,10 @@ onMounted(async () => {
         href="https://developers.google.com/edge/mediapipe/solutions/vision/image_classifier" target="_blank" rel="noopener">EfficientNet-Lite0</a>,
       as packaged for MediaPipe by Google, Apache License 2.0. This is its 32-bit copy: the smaller 8-bit one rounds
       every score to a step of 1/256, and most of the 1,000 would show as 0.
+      <template v-if="onYolo">
+        Second model: <a class="font-semibold text-ink underline decoration-line decoration-2 underline-offset-2 hover:decoration-accent"
+          href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener">YOLO26n-cls</a>, by Ultralytics, AGPL-3.0.
+      </template>
       <a class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-2 hover:decoration-accent" :href="link('credits')">All credits and licenses</a>
     </p>
   </section>

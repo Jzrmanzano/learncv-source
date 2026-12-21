@@ -28,7 +28,12 @@ const groups: { title: string; items: Credit[] }[] = [
       },
       {
         name: 'ONNX Runtime Web', href: 'https://onnxruntime.ai', owner: 'Microsoft',
-        license: 'MIT', licenseHref: 'https://github.com/microsoft/onnxruntime/blob/main/LICENSE', use: 'The engine under Transformers.js, on the graphics card or the processor.',
+        license: 'MIT', licenseHref: 'https://github.com/microsoft/onnxruntime/blob/main/LICENSE', use: 'The engine under Transformers.js, and the one that runs YOLO26, on the graphics card or the processor.',
+      },
+      {
+        name: 'Ultralytics', href: 'https://github.com/ultralytics/ultralytics', owner: 'Ultralytics',
+        license: 'AGPL-3.0', licenseHref: 'https://github.com/ultralytics/ultralytics/blob/main/LICENSE',
+        use: 'Exported the YOLO26 models to ONNX, with scripts/yolo26-export.py. It runs only when the models are rebuilt, never in the page.',
       },
       {
         name: 'Vue', href: 'https://vuejs.org', owner: 'Evan You and Vue contributors',
@@ -203,6 +208,25 @@ const models: ModelCredit[] = [
     },
   },
   {
+    name: 'YOLO26n, YOLO26n-cls, YOLO26n-seg, YOLO26n-pose and YOLO26n-depth', by: 'Ultralytics',
+    license: ['GNU AGPL v3.0', 'https://github.com/ultralytics/ultralytics/blob/main/LICENSE'],
+    does: 'They name, find, cut out, place the points of, or guess the distance to what is in', lessons: ['classify', 'objects', 'people', 'pose', 'depth'],
+    copy: 'This site serves ONNX files that scripts/yolo26-export.py made from Ultralytics\' released PyTorch weights: the same networks, ' +
+      'in a form ONNX Runtime can run, keeping the head that gives each object one box. In the first four labs they are the second model, and ' +
+      'download only when you switch to YOLO26; the depth model is the only one in its lab, and downloads when you open it.',
+    links: [
+      ['Ultralytics\' guide to the models', 'https://docs.ultralytics.com/models/yolo26/', ', with how they were trained'],
+      ['Ultralytics\' guide to depth', 'https://docs.ultralytics.com/tasks/depth/', ', with how the depth model was trained and tested'],
+      ['The released weights', 'https://github.com/ultralytics/assets/releases/tag/v8.4.0', ', assets v8.4.0'],
+      ['COCO', 'https://cocodataset.org', ' and ImageNet, the photos they learned from'],
+      ['Where this copy came from', 'models/NOTICE.txt', ', with the checksums of the weights and of each exported file'],
+    ],
+    paper: {
+      authors: 'Glenn Jocher, Jing Qiu, Mengyu Liu, Shuai Lyu, Fatih Cagatay Akyon and Muhammet Esat Kalfaoglu.',
+      title: 'Ultralytics YOLO26: Unified Real-Time End-to-End Vision Models.', venue: '2026.', arxiv: '2606.03748',
+    },
+  },
+  {
     name: 'OWL-ViT (ViT-B/32)', by: 'Google Research', does: 'It looks for the words you type, in', lessons: ['words'], license: APACHE_LICENSE,
     copy: 'This site serves Xenova\'s ONNX conversion of the model, made for Transformers.js, with one change: a step at the ' +
       'end of its scoring worked in 64-bit numbers, which ONNX Runtime in the browser cannot run, and now works in 32-bit. ' +
@@ -245,7 +269,7 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
               <a :href="m.license[1]" :class="linkClass" target="_blank" rel="noopener">{{ m.license[0] }}</a>.</p>
             <p class="mt-4">
               {{ m.does }}
-              <template v-for="(id, i) in m.lessons" :key="id">{{ i ? ' and ' : 'the ' }}<a :href="link('lab', id)" :class="linkClass">{{ stepFor('lab', id)?.title }}</a></template>
+              <template v-for="(id, i) in m.lessons" :key="id">{{ !i ? 'the ' : i < m.lessons.length - 1 ? ', ' : ' and ' }}<a :href="link('lab', id)" :class="linkClass">{{ stepFor('lab', id)?.title }}</a></template>
               {{ m.lessons.length > 1 ? 'labs' : 'lab' }}.
               {{ m.copy }}
             </p>
@@ -307,7 +331,12 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
             <li><a :class="linkClass" href="licenses/onnxruntime-LICENSE.txt" target="_blank">ONNX Runtime license</a> and its
               <a :class="linkClass" href="licenses/onnxruntime-ThirdPartyNotices.txt" target="_blank">third-party notices</a></li>
             <li><a :class="linkClass" href="licenses/aslnow-LICENSE.txt" target="_blank">ASLNow! license</a>, for the letter examples in Reading sign language letters</li>
+            <li><a :class="linkClass" href="licenses/agpl-3.0.txt" target="_blank">GNU AGPL v3.0</a>, the license of the YOLO26 models, and of LearnCV itself</li>
           </ul>
+          <p class="mt-4">
+            Because it serves YOLO26, LearnCV's own code is released under the AGPL v3.0 too. The other parts listed here keep
+            their own licenses, which allow that.
+          </p>
         </div>
         <div>
           <h2 class="text-[1.85rem] leading-tight font-bold tracking-[-0.025em]">Privacy</h2>

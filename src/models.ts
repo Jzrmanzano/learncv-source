@@ -1,6 +1,7 @@
 import type { Component } from 'vue';
 import Detection from './pages/articles/Detection.vue';
 import HandTracking from './pages/articles/HandTracking.vue';
+import MediaPipeOrYolo from './pages/articles/MediaPipeOrYolo.vue';
 import ModelFamilies from './pages/articles/ModelFamilies.vue';
 import PixelsToFeatures from './pages/articles/PixelsToFeatures.vue';
 import Segmentation from './pages/articles/Segmentation.vue';
@@ -56,5 +57,13 @@ export const ARTICLES: Article[] = [
     lede: 'A hand tracker turns a camera frame into 21 points: the wrist plus four joints on each finger. Everything else, such as counting fingers, drawing in the air or a pinch to click, is arithmetic on those points.',
     io: { input: 'Camera frame', output: '21 points per hand, each x, y and z', inside: 'Palm detector, then landmark model' },
     body: HandTracking,
+  },
+  {
+    slug: 'mediapipe-or-yolo26',
+    title: 'MediaPipe or YOLO26',
+    summary: 'How the two models behind each switchable lab were trained, what they output, how they run here, and when to pick which.',
+    lede: 'Four labs can switch between a Google MediaPipe model and an Ultralytics YOLO26 model. They answer the same questions, but they learned from different photos, with labels of a different shape, and they reach your browser in different ways.',
+    io: { input: 'The same photo', output: 'A label, boxes, masks or points', inside: 'A MediaPipe model, or a YOLO26 one' },
+    body: MediaPipeOrYolo,
   },
 ];

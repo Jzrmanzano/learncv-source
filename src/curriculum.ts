@@ -58,6 +58,18 @@ const PLAN: UnitPlan[] = [
     summary: 'The Find points head on a whole body: 33 points, the angles between them, and a counter built from two thresholds.',
     steps: ['lab:pose'],
   },
+  {
+    id: 'depth',
+    title: 'Depth',
+    summary: 'A distance for every pixel, guessed from one ordinary camera, and why such a guess can be wrong.',
+    steps: ['lab:depth'],
+  },
+  {
+    id: 'choosing',
+    title: 'Choosing a model',
+    summary: 'The same four jobs done by two kinds of model: what each learned from, what it answers with, and how it runs in a browser.',
+    steps: ['read:mediapipe-or-yolo26'],
+  },
 ];
 
 export interface Unit {

@@ -17,7 +17,7 @@ const ENGINE = { wasmLoaderPath: loaderUrl, wasmBinaryPath: engineUrl };
 const file = (name: string) => `${import.meta.env.BASE_URL}models/${name}`;
 
 /** Loads once per visit, and later calls share the same copy. After a failure the next call tries again. */
-function once<T>(load: () => Promise<T>): () => Promise<T> {
+export function once<T>(load: () => Promise<T>): () => Promise<T> {
   let loading: Promise<T> | null = null;
   return () => {
     if (!loading) {
@@ -29,7 +29,7 @@ function once<T>(load: () => Promise<T>): () => Promise<T> {
 }
 
 /** The graphics card is several times faster, but not every browser offers it */
-async function onBestDevice<T>(create: (device: Device) => Promise<T>): Promise<Loaded<T>> {
+export async function onBestDevice<T>(create: (device: Device) => Promise<T>): Promise<Loaded<T>> {
   try {
     return { model: await create('GPU'), device: 'GPU' };
   } catch {

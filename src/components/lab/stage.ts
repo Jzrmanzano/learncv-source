@@ -10,8 +10,12 @@ export type Source = 'camera' | 'photo' | null;
 export interface StageHooks {
   /** Gets the model ready for a camera (`still` false) or a photo (`still` true) */
   prepare(still: boolean): Promise<void>;
-  /** Runs the model on the canvas and keeps the results */
-  detect(canvas: HTMLCanvasElement, still: boolean): void;
+  /**
+   * Runs the model on the canvas and keeps the results. A model that answers
+   * later (ONNX Runtime's do) returns a promise: the results are drawn once it
+   * settles, over the frame it read, and the camera skips frames meanwhile.
+   */
+  detect(canvas: HTMLCanvasElement, still: boolean): void | Promise<void>;
   /** Draws the results over the picture */
   draw(ctx: CanvasRenderingContext2D): void;
   /** Forgets the results, because the picture is changing */
@@ -28,9 +32,14 @@ export function useStage(
   const ms = ref(0);
   const source = computed<Source>(() => (stream() ? 'camera' : photo.value ? 'photo' : null));
   const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true });
+  // The camera frame the model reads, kept off screen: the canvas goes on showing
+  // the last frame and its results until the model has answered for this one
+  const reading = document.createElement('canvas');
+  const readingCtx = reading.getContext('2d')!;
   let ctx: CanvasRenderingContext2D;
   let frame = 0;
   let lastTime = -1;
+  let waiting = false; // a model that answers later is still reading a camera frame
 
   // Canvas size is set by hand, not by Vue, because resizing a canvas clears it
   // and a Vue update would land after this frame has been drawn.
@@ -39,33 +48,51 @@ export function useStage(
     if (c.width !== WIDTH || c.height !== height) [c.width, c.height] = [WIDTH, height];
   }
 
-  function drawPicture() {
-    const { width: w, height: h } = canvas.value!;
-    ctx.save();
+  function drawPicture(g = ctx) {
+    const { width: w, height: h } = g.canvas;
+    g.save();
     if (source.value === 'camera') {
-      ctx.translate(w, 0);
-      ctx.scale(-1, 1); // mirror, so it feels natural
-      ctx.drawImage(video, 0, 0, w, h);
-    } else if (photo.value) ctx.drawImage(photo.value, 0, 0, w, h);
-    else ctx.clearRect(0, 0, w, h);
-    ctx.restore();
+      g.translate(w, 0);
+      g.scale(-1, 1); // mirror, so it feels natural
+      g.drawImage(video, 0, 0, w, h);
+    } else if (photo.value) g.drawImage(photo.value, 0, 0, w, h);
+    else g.clearRect(0, 0, w, h);
+    g.restore();
   }
 
-  /** Runs `run` and folds its time into the running average shown under the picture */
+  /** Runs `run` and folds its time, until it answers, into the running average shown under the picture */
   function timed<T>(run: () => T): T {
-    const start = performance.now(), out = run(), took = performance.now() - start;
-    ms.value = ms.value ? ms.value * 0.9 + took * 0.1 : took;
+    const start = performance.now(), out = run();
+    const done = () => {
+      const took = performance.now() - start;
+      ms.value = ms.value ? ms.value * 0.9 + took * 0.1 : took;
+    };
+    if (out instanceof Promise) out.then(done, () => {});
+    else done();
     return out;
   }
 
   function loop() {
     frame = requestAnimationFrame(loop);
-    if (video.readyState < 2 || video.currentTime === lastTime) return; // no new frame yet
+    if (waiting || video.readyState < 2 || video.currentTime === lastTime) return; // busy, or no new frame yet
     lastTime = video.currentTime;
     fitTo(video.videoWidth, video.videoHeight);
-    drawPicture();
-    hooks.detect(canvas.value!, false);
-    hooks.draw(ctx);
+    const c = canvas.value!;
+    if (reading.width !== c.width || reading.height !== c.height) [reading.width, reading.height] = [c.width, c.height];
+    drawPicture(readingCtx);
+    const answer = hooks.detect(reading, false);
+    // The frame and its results reach the canvas together, so no frame shows without them
+    const show = () => {
+      ctx.drawImage(reading, 0, 0);
+      hooks.draw(ctx);
+    };
+    if (!answer) return show();
+    waiting = true;
+    const s = stream();
+    answer
+      .then(() => stream() === s && show())
+      .catch(err => console.error(err))
+      .finally(() => (waiting = false));
   }
 
   /** Runs the model on the photo, again if a setting changed */
@@ -77,7 +104,12 @@ export function useStage(
     // Drawn after the wait, so the model reads the bare photo, not an older overlay
     fitTo(img.width, img.height);
     drawPicture();
-    hooks.detect(canvas.value!, true);
+    const answer = hooks.detect(canvas.value!, true);
+    if (answer) {
+      await answer;
+      if (photo.value !== img) return; // another photo or the camera took over meanwhile
+      drawPicture(); // in case a redraw drew the old results while the model worked
+    }
     hooks.draw(ctx);
   }
 

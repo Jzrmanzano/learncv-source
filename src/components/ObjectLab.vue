@@ -3,9 +3,11 @@ import type { ObjectDetector, ObjectDetectorResult } from '@mediapipe/tasks-visi
 import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { link } from '../router';
 import { deviceText, DETECTOR_FLOOR, DETECTOR_MAX, loadObjectDetector, type Loaded } from '../vision';
+import { firstMb, hitsOf, inputOf, useYolo, YOLO } from '../yolo';
 import { boxAt, centerOf, type Found } from './lab/boxes';
 import { COCO_LABELS } from './lab/coco';
 import LabStage from './lab/LabStage.vue';
+import ModelSwitch from './lab/ModelSwitch.vue';
 import { drawTag, useStage } from './lab/stage';
 import { CLASS_COLOR, LABEL_COLORS, tagInk, two } from './models/shared';
 
@@ -39,9 +41,22 @@ const stage = useStage(canvas, () => props.stream, {
     }
   },
   detect(c, still) {
+    if (onYolo.value) {
+      const y = yolo.value?.model;
+      if (!y) return;
+      // Timed from preparing the picture to reading the answer, as MediaPipe's own call is
+      return stage.timed(() => {
+        const { input, fit } = inputOf(c, 'detect');
+        return y.run(input).then(([out]) => {
+          // Every row already stands for a different object: there are no duplicates to remove
+          if (onYolo.value) take(hitsOf(out, fit, DETECTOR_FLOOR, c.width, c.height).slice(0, DETECTOR_MAX)
+            .map(h => ({ label: COCO_LABELS[h.cls], score: h.score, x: h.x, y: h.y, w: h.w, h: h.h })));
+        });
+      });
+    }
     const d = detector.value?.model;
     if (!d || busy || mode !== (still ? 'IMAGE' : 'VIDEO')) return;
-    take(stage.timed(() => (still ? d.detect(c) : d.detectForVideo(c, performance.now()))));
+    take(fromMediaPipe(stage.timed(() => (still ? d.detect(c) : d.detectForVideo(c, performance.now())))));
   },
   draw: drawBoxes,
   clear() {
@@ -49,6 +64,17 @@ const stage = useStage(canvas, () => props.stream, {
     followed.value = null;
   },
 });
+
+const { engine, yolo, yoloError, onYolo } = useYolo('detect', () => {
+  boxes.value = [];
+  stage.ms.value = 0;
+  stage.showPhoto();
+});
+
+/** LabStage's line about the model, for whichever one runs */
+const status = computed(() => onYolo.value
+  ? { device: deviceText(`${YOLO.detect.name} model`, yolo.value, yoloError.value, firstMb('detect')), ready: !!yolo.value, error: yoloError.value }
+  : { device: deviceText('object model', detector.value, loadError.value), ready: !!detector.value, error: loadError.value });
 
 const threshold = computed(() => props.params.score / 100);
 
@@ -85,13 +111,13 @@ function follow(b: Found | null) {
   followed.value = { label: b.label, x, y };
 }
 
-function take(r: ObjectDetectorResult) {
-  boxes.value = r.detections
-    .map((d): Found => {
-      const best = d.categories[0], box = d.boundingBox;
-      return { label: best?.categoryName ?? '?', score: best?.score ?? 0, x: box?.originX ?? 0, y: box?.originY ?? 0, w: box?.width ?? 0, h: box?.height ?? 0 };
-    })
-    .sort((a, b) => b.score - a.score);
+const fromMediaPipe = (r: ObjectDetectorResult) => r.detections.map((d): Found => {
+  const best = d.categories[0], box = d.boundingBox;
+  return { label: best?.categoryName ?? '?', score: best?.score ?? 0, x: box?.originX ?? 0, y: box?.originY ?? 0, w: box?.width ?? 0, h: box?.height ?? 0 };
+});
+
+function take(found: Found[]) {
+  boxes.value = found.sort((a, b) => b.score - a.score);
   // Move the followed point along with its box, so a moving object stays picked
   const f = followed.value, match = f && nearest(f.label, f.x, f.y);
   if (match) follow(match);
@@ -131,7 +157,7 @@ function drawBoxes(ctx: CanvasRenderingContext2D) {
 
 const banner = computed(() => {
   if (!stage.source.value || loadError.value) return '';
-  if (!detector.value) return 'Loading the object model…';
+  if (!status.value.ready) return onYolo.value ? `Loading ${YOLO.detect.name}…` : 'Loading the object model…';
   if (kept.value.length) return '';
   if (boxes.value.length) return `Nothing at ${props.params.score}% or more. Lower the threshold to see the weaker guesses.`;
   return stage.source.value === 'camera'
@@ -194,9 +220,10 @@ onMounted(async () => {
 
 <template>
   <section id="views" class="fig lab-bench my-0" aria-label="Object detection">
+    <ModelSwitch v-model="engine" task="detect" :mediapipe="['EfficientDet-Lite0', 7_254_339]" />
     <LabStage :source="stage.source.value" :banner="banner" ask="Show the model some objects"
       ask-text="Turn on your camera, or open a photo of a room, a desk or a street."
-      :device="deviceText('object model', detector, loadError)" :state="loadError ? 'error' : detector ? 'ready' : 'loading'"
+      :device="status.device" :state="status.error ? 'error' : status.ready ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
       <canvas ref="canvas" class="size-full object-contain" :class="visible.length ? 'cursor-pointer' : ''"
         role="img" :aria-label="kept.length ? `${headline}: ${kept.map(b => b.label).join(', ')}` : 'Camera or photo view'"
@@ -247,25 +274,39 @@ onMounted(async () => {
     <div class="grid gap-5 border-t border-line pt-5 @2xl:grid-cols-2">
       <div>
         <h3 class="font-bold">Before the threshold</h3>
-        <p class="mt-2 text-[0.95rem]">
-          The model scores 19,206 candidate boxes on a 320 × 320 copy of the picture: 9 box shapes on every cell of five grids.
-        </p>
-        <p class="well mt-3 px-4 py-3 font-mono text-[0.8rem] leading-relaxed">
-          (40² + 20² + 10² + 5² + 3²) × 9<br>= 2,134 × 9 = 19,206
-        </p>
-        <p class="mt-3 text-[0.95rem]">
-          MediaPipe removes the duplicates with non-max suppression, then passes on the best {{ DETECTOR_MAX }} that score at
-          least {{ DETECTOR_FLOOR * 100 }}%. The two sliders choose which of those count.
-        </p>
+        <template v-if="onYolo">
+          <p class="mt-2 text-[0.95rem]">
+            YOLO26n scores 8,400 places on a 640 × 640 copy of the picture: one guess for every cell of three grids, with
+            no preset box shapes.
+          </p>
+          <p class="well mt-3 px-4 py-3 font-mono text-[0.8rem] leading-relaxed">80² + 40² + 20²<br>= 6,400 + 1,600 + 400 = 8,400</p>
+          <p class="mt-3 text-[0.95rem]">
+            There is no non-max suppression here. YOLO26 was trained to give each object one box, so its best guesses
+            arrive without duplicates; this page keeps the best {{ DETECTOR_MAX }} that score at least
+            {{ DETECTOR_FLOOR * 100 }}%. The two sliders choose which of those count.
+          </p>
+        </template>
+        <template v-else>
+          <p class="mt-2 text-[0.95rem]">
+            The model scores 19,206 candidate boxes on a 320 × 320 copy of the picture: 9 box shapes on every cell of five grids.
+          </p>
+          <p class="well mt-3 px-4 py-3 font-mono text-[0.8rem] leading-relaxed">
+            (40² + 20² + 10² + 5² + 3²) × 9<br>= 2,134 × 9 = 19,206
+          </p>
+          <p class="mt-3 text-[0.95rem]">
+            MediaPipe removes the duplicates with non-max suppression, then passes on the best {{ DETECTOR_MAX }} that score at
+            least {{ DETECTOR_FLOOR * 100 }}%. The two sliders choose which of those count.
+          </p>
+        </template>
       </div>
       <div>
         <h3 class="font-bold">The 80 things it can name</h3>
         <p class="mt-2 text-[0.95rem]">
-          It was trained on COCO, so these are the only labels it has. Anything else is missed, or called the nearest thing it knows.
+          Both models were trained on COCO, so these are the only labels they have. Anything else is missed, or called the nearest thing it knows.
         </p>
         <p class="mt-3 rounded-xl border border-line bg-white p-3 text-[0.95rem]">
           <strong class="font-semibold">A high score is not a right answer.</strong>
-          Shown a white travel tumbler, it said <b class="font-mono text-[0.85rem]">toilet 0.81</b>. An AirPods case got
+          Shown a white travel tumbler, EfficientDet-Lite0 said <b class="font-mono text-[0.85rem]">toilet 0.81</b>. An AirPods case got
           <b class="font-mono text-[0.85rem]">toilet 0.72</b>, and the earbuds <b class="font-mono text-[0.85rem]">mouse 0.72</b>.
           It has no label for any of them, so it picked the closest of its 80. The score says how sure it is among its own
           labels, not whether the object is one of them. In <a class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-2 hover:decoration-accent" :href="link('lab', 'words')">Finding what you type</a>
@@ -287,6 +328,10 @@ onMounted(async () => {
         href="https://developers.google.com/edge/mediapipe/solutions/vision/object_detector" target="_blank" rel="noopener">EfficientDet-Lite0</a>,
       as packaged for MediaPipe by Google, Apache License 2.0. Google recommends it as a balance of speed and accuracy; its
       larger sibling, EfficientDet-Lite2, is more accurate but slower.
+      <template v-if="onYolo">
+        Second model: <a class="font-semibold text-ink underline decoration-line decoration-2 underline-offset-2 hover:decoration-accent"
+          href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener">YOLO26n</a>, by Ultralytics, AGPL-3.0.
+      </template>
       <a class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-2 hover:decoration-accent" :href="link('credits')">All credits and licenses</a>
     </p>
   </section>

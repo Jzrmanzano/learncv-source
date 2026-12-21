@@ -44,6 +44,7 @@ function securityPolicy(): Plugin {
  * they always match the version in use. onnxruntime-web ships without its own,
  * so those come from third_party/onnxruntime, and the sign letters lesson's examples
  * are data, not a package, so theirs is in third_party/aslnow (see the READMEs there).
+ * The AGPL-3.0 text in LICENSE covers both this site and the YOLO26 models it serves.
  */
 const LICENSE_FILES: Record<string, string> = {
   'licenses/mediapipe-LICENSE.txt': 'node_modules/@mediapipe/tasks-vision/LICENSE',
@@ -54,6 +55,7 @@ const LICENSE_FILES: Record<string, string> = {
   'licenses/onnxruntime-LICENSE.txt': 'third_party/onnxruntime/LICENSE',
   'licenses/onnxruntime-ThirdPartyNotices.txt': 'third_party/onnxruntime/ThirdPartyNotices.txt',
   'licenses/aslnow-LICENSE.txt': 'third_party/aslnow/LICENSE',
+  'licenses/agpl-3.0.txt': 'LICENSE',
 };
 
 function thirdPartyLicenses(): Plugin {
