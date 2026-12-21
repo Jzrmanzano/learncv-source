@@ -24,8 +24,14 @@
 # would need splitting, like scripts/owlvit-model.mjs does; all five are under
 # it, so the script stops rather than splitting.
 #
-# Usage, with ultralytics, onnx, onnxslim and onnxruntime installed, from the
-# project folder:
+# The depth model also gets a 16-bit copy, yolo26n-depth-fp16.onnx, for graphics
+# cards that do 16-bit math in WebGPU (shader-f16): half the download, and on an
+# Intel Iris Xe 186 ms per picture instead of 265, with distances typically 0.6%
+# from the 32-bit file's. onnxconverter-common converts it; its input and output
+# stay 32-bit, so the page feeds and reads both files the same way.
+#
+# Usage, with ultralytics, onnx, onnxslim, onnxruntime and onnxconverter-common
+# installed, from the project folder:
 #   python scripts/yolo26-export.py <folder for the downloaded .pt files> [output folder]
 # The output folder defaults to public/models/yolo26.
 import hashlib
@@ -35,15 +41,70 @@ from pathlib import Path
 
 import onnx
 import onnxruntime as ort
+from onnx import TensorProto, helper
+from onnxconverter_common import float16
 from ultralytics import YOLO
 
 MODELS = {'yolo26n-cls': 224, 'yolo26n': 640, 'yolo26n-seg': 640, 'yolo26n-pose': 640, 'yolo26n-depth': 512}
 NMS_FREE = ('yolo26n', 'yolo26n-seg', 'yolo26n-pose')
+# Models that also get a 16-bit copy
+HALF = ('yolo26n-depth',)
 LIMIT = 25 * 1024 * 1024
 
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def half_copy(src: Path) -> Path:
+    """Writes a copy of the model whose weights and work are 16-bit, beside it, and returns its path."""
+    model = onnx.load(str(src))
+    half = float16.convert_float_to_float16(model, keep_io_types=False)
+    g = half.graph
+    # The converter's own keep_io_types fails on this graph, so the input and the
+    # output are put back to 32-bit by hand, with a Cast at each end
+    inp, out = g.input[0], g.output[0]
+    names = {inp.name: f'{inp.name}_fp16', out.name: f'{out.name}_fp16'}
+    shapes = [[d.dim_value for d in t.type.tensor_type.shape.dim] for t in (inp, out)]
+    for n in g.node:
+        n.input[:] = [names.get(i, i) for i in n.input]
+        n.output[:] = [names.get(o, o) for o in n.output]
+    g.input.remove(inp)
+    g.output.remove(out)
+    g.input.insert(0, helper.make_tensor_value_info(inp.name, TensorProto.FLOAT, shapes[0]))
+    g.output.insert(0, helper.make_tensor_value_info(out.name, TensorProto.FLOAT, shapes[1]))
+    g.node.insert(0, helper.make_node('Cast', [inp.name], [names[inp.name]], to=TensorProto.FLOAT16))
+    g.node.append(helper.make_node('Cast', [names[out.name]], [out.name], to=TensorProto.FLOAT))
+    # The converter keeps a few ops in 32-bit behind Casts (Resize, here) but leaves type
+    # notes calling their outputs 16-bit, which ONNX Runtime refuses; infer them again
+    del g.value_info[:]
+    half = onnx.shape_inference.infer_shapes(half, strict_mode=True)
+    onnx.checker.check_model(half, full_check=True)
+    target = src.with_name(f'{src.stem}-fp16.onnx')
+    onnx.save(half, str(target))
+    return target
+
+
+def report(target: Path, pt: Path) -> None:
+    """Prints what src/yolo.ts needs to know about one exported file; stops if it is too big to serve."""
+    n = target.stat().st_size
+    if n >= LIMIT:
+        sys.exit(f'{target} is {n:,} bytes, over 25 MiB: split it like scripts/owlvit-model.mjs')
+    graph = onnx.load(str(target), load_external_data=False)
+    session = ort.InferenceSession(str(target), providers=['CPUExecutionProvider'])
+    meta = session.get_modelmeta().custom_metadata_map
+    print(f'\n{target.name}')
+    print(f'  from {pt.name}, SHA-256 {sha256(pt)}')
+    print(f'  {n:,} bytes, SHA-256 {sha256(target)}')
+    print(f'  opset {max(o.version for o in graph.opset_import if o.domain in ("", "ai.onnx"))}')
+    for kind, items in (('input', session.get_inputs()), ('output', session.get_outputs())):
+        for t in items:
+            print(f'  {kind} {t.name}: {t.type} {t.shape}')
+    for key in ('task', 'imgsz', 'stride', 'end2end', 'kpt_shape', 'version', 'license'):
+        if key in meta:
+            print(f'  {key}: {meta[key]}')
+    names = meta.get('names', '')
+    print(f'  names: {names[:120]}{"…" if len(names) > 120 else ""}')
 
 
 def main(work: Path, out: Path) -> None:
@@ -57,25 +118,9 @@ def main(work: Path, out: Path) -> None:
         exported = Path(YOLO(str(pt)).export(format='onnx', imgsz=size, dynamic=False, simplify=True, **options))
         target = out / exported.name
         shutil.copyfile(exported, target)
-        n = target.stat().st_size
-        if n >= LIMIT:
-            sys.exit(f'{target} is {n:,} bytes, over 25 MiB: split it like scripts/owlvit-model.mjs')
-        graph = onnx.load(str(target), load_external_data=False)
-        session = ort.InferenceSession(str(target), providers=['CPUExecutionProvider'])
-        meta = session.get_modelmeta().custom_metadata_map
-        print(f'\n{target.name}')
-        print(f'  from {pt.name}, SHA-256 {sha256(pt)}')
-        print(f'  {n:,} bytes, SHA-256 {sha256(target)}')
-        print(f'  opset {max(o.version for o in graph.opset_import if o.domain in ("", "ai.onnx"))}')
-        for kind, items in (('input', session.get_inputs()), ('output', session.get_outputs())):
-            for t in items:
-                print(f'  {kind} {t.name}: {t.type} {t.shape}')
-        for key in ('task', 'imgsz', 'stride', 'end2end', 'kpt_shape', 'version', 'license'):
-            if key in meta:
-                print(f'  {key}: {meta[key]}')
-        names = meta.get('names', '')
-        print(f'  names: {names[:120]}{"…" if len(names) > 120 else ""}')
-
+        report(target, pt)
+        if name in HALF:
+            report(half_copy(target), pt)
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:

@@ -213,7 +213,8 @@ const models: ModelCredit[] = [
     does: 'They name, find, cut out, place the points of, or guess the distance to what is in', lessons: ['classify', 'objects', 'people', 'pose', 'depth'],
     copy: 'This site serves ONNX files that scripts/yolo26-export.py made from Ultralytics\' released PyTorch weights: the same networks, ' +
       'in a form ONNX Runtime can run, keeping the head that gives each object one box. In the first four labs they are the second model, and ' +
-      'download only when you switch to YOLO26; the depth model is the only one in its lab, and downloads when you open it.',
+      'download only when you switch to YOLO26; the depth model is the only one in its lab, and downloads when you open it, ' +
+      'as a 16-bit copy on graphics cards that do 16-bit math.',
     links: [
       ['Ultralytics\' guide to the models', 'https://docs.ultralytics.com/models/yolo26/', ', with how they were trained'],
       ['Ultralytics\' guide to depth', 'https://docs.ultralytics.com/tasks/depth/', ', with how the depth model was trained and tested'],
@@ -336,6 +337,12 @@ const linkClass = 'font-semibold text-accent underline decoration-accent/40 deco
           <p class="mt-4">
             Because it serves YOLO26, LearnCV's own code is released under the AGPL v3.0 too. The other parts listed here keep
             their own licenses, which allow that.
+          </p>
+          <p class="mt-4">
+            The source code is on GitHub, at
+            <a :class="linkClass" href="https://github.com/Jzrmanzano/learncv-source">github.com/Jzrmanzano/learncv-source</a>, with the
+            scripts that made each model file this site serves from its original. You may copy it, change it and run your own
+            copy, under the same license.
           </p>
         </div>
         <div>

@@ -36,7 +36,11 @@ const navLink = (on: boolean) => (on ? 'bg-ink text-white' : 'text-ink-soft hove
   <footer class="border-t border-line bg-surface">
     <div class="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-5 py-8 text-sm text-ink-soft">
       <p>Everything runs in your browser. Camera video never leaves this device.</p>
-      <a :href="link('credits')" class="font-semibold text-ink-soft underline decoration-line decoration-2 underline-offset-4 hover:text-ink hover:decoration-accent">Credits and licenses</a>
+      <nav aria-label="About this site" class="flex flex-wrap gap-x-6 gap-y-2">
+        <a :href="link('credits')" class="font-semibold text-ink-soft underline decoration-line decoration-2 underline-offset-4 hover:text-ink hover:decoration-accent">Credits and licenses</a>
+        <!-- The AGPL v3.0 asks a site that runs AGPL code to offer its visitors the source -->
+        <a href="https://github.com/Jzrmanzano/learncv-source" class="font-semibold text-ink-soft underline decoration-line decoration-2 underline-offset-4 hover:text-ink hover:decoration-accent">Source code</a>
+      </nav>
     </div>
   </footer>
 </template>
