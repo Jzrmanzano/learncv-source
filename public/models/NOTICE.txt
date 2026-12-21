@@ -291,12 +291,16 @@ others), in ONNX opset 18. The depth model was trained at 768; the script's
 header says why 512 was chosen.
 The detector, segmenter and pose model are exported with nms=False, which keeps
 YOLO26's end-to-end head: it returns at most 1,000 results, best first, with no
-non-max suppression needed. The files:
+non-max suppression needed. The depth model also gets a 16-bit copy, which the
+page downloads instead on graphics cards that do 16-bit math in WebGPU: the script
+converts it with onnxconverter-common, keeping its input and output 32-bit. The
+files:
   yolo26n-cls.onnx    11,293,106 bytes  SHA-256 e03e2053f5845573331a996e421df009d66d8a69553c8c76efe9c2c777432f3e
   yolo26n.onnx         9,941,955 bytes  SHA-256 e4ede9f3b5755c26d086912ec96f1c5a39de2b6b41d3a8758c0ef46078fb00d6
   yolo26n-seg.onnx    11,219,036 bytes  SHA-256 7313f528986ca1764674604ab56082bbb2b22fe815d7777cc8b2fb6325af8e88
   yolo26n-pose.onnx   12,126,046 bytes  SHA-256 76647fc04d87eeca634bc669f5f7110857603b74e9a706f9b7f77e7120f5e271
   yolo26n-depth.onnx  20,771,865 bytes  SHA-256 47ecd2fc2e37d84b1686555d37d5f90b06f8eef2566b7a5f8c814650f01391a8
+  yolo26n-depth-fp16.onnx  10,420,793 bytes  SHA-256 f30e8d86c19057f1bf056f032781b782dc41dfc1f303b3525e578132bd9c0cbc
 Each export writes the time it was made into the file's metadata ("date"), so
 running the script again gives the same network and weights with a different
 checksum.

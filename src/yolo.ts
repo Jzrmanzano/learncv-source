@@ -14,13 +14,23 @@ export type YoloTask = 'classify' | 'detect' | 'segment' | 'pose' | 'depth';
 /** Which model a lesson runs: Google's MediaPipe one, the default, or YOLO26 */
 export type Engine = 'mediapipe' | 'yolo';
 
-/** Each model's name, file, size in bytes and square input size, as the export printed them */
-export const YOLO: Record<YoloTask, { name: string; file: string; bytes: number; input: number }> = {
+/** A model file and its size in bytes */
+interface ModelFile { file: string; bytes: number }
+
+/**
+ * Each model's name, file, size in bytes and square input size, as the export
+ * printed them. `half` is a 16-bit copy, for graphics cards that can run one.
+ */
+export const YOLO: Record<YoloTask, ModelFile & { name: string; input: number; half?: ModelFile }> = {
   classify: { name: 'YOLO26n-cls', file: 'yolo26n-cls.onnx', bytes: 11_293_106, input: 224 },
   detect: { name: 'YOLO26n', file: 'yolo26n.onnx', bytes: 9_941_955, input: 640 },
   segment: { name: 'YOLO26n-seg', file: 'yolo26n-seg.onnx', bytes: 11_219_036, input: 640 },
   pose: { name: 'YOLO26n-pose', file: 'yolo26n-pose.onnx', bytes: 12_126_046, input: 640 },
-  depth: { name: 'YOLO26n-depth', file: 'yolo26n-depth.onnx', bytes: 20_771_865, input: 512 },
+  depth: {
+    name: 'YOLO26n-depth', file: 'yolo26n-depth.onnx', bytes: 20_771_865, input: 512,
+    // On an Intel Iris Xe it ran in 186 ms instead of 265, and its distances were typically 0.6% from the 32-bit file's
+    half: { file: 'yolo26n-depth-fp16.onnx', bytes: 10_420_793 },
+  },
 };
 
 /** ONNX Runtime's engine, downloaded the first time any ONNX model loads: YOLO26 or OWL-ViT */
@@ -52,14 +62,40 @@ export interface Yolo {
 
 const loaders: Partial<Record<YoloTask, () => Promise<Loaded<Yolo>>>> = {};
 
+/** Whether the graphics card does 16-bit math in WebGPU (shader-f16), once asked; false until then */
+const half = ref(false);
+/** The little of WebGPU asked here; TypeScript's own library doesn't describe it yet */
+type Gpu = { requestAdapter(): Promise<{ features: ReadonlySet<string> } | null> };
+const askHalf = once(async () => {
+  const gpu = (navigator as Navigator & { gpu?: Gpu }).gpu;
+  const adapter = await gpu?.requestAdapter().catch(() => null);
+  return (half.value = !!adapter?.features.has('shader-f16'));
+});
+
+/** The file a task downloads on this device: its 16-bit copy where the graphics card can run one */
+function fileOf(task: YoloTask): ModelFile {
+  const y = YOLO[task];
+  if (y.half) askHalf();
+  return y.half && half.value ? y.half : y;
+}
+
+async function download({ file }: ModelFile) {
+  const res = await fetch(site(`models/yolo26/${file}`));
+  if (!res.ok) throw new Error(`could not download ${file} (HTTP ${res.status})`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
 export function loadYolo(task: YoloTask): Promise<Loaded<Yolo>> {
   const load = (loaders[task] ??= once(async () => {
     await loadEngine();
-    const res = await fetch(site(`models/yolo26/${YOLO[task].file}`));
-    if (!res.ok) throw new Error(`could not download ${YOLO[task].file} (HTTP ${res.status})`);
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    const { model: session, device } = await onBestDevice(d =>
-      ort.InferenceSession.create(bytes, { executionProviders: [d === 'GPU' ? 'webgpu' : 'wasm'] }));
+    const y = YOLO[task];
+    // The 16-bit copy runs only on the graphics card; if it fails to start there, the 32-bit file runs as everywhere else
+    const fast = y.half && (await askHalf())
+      ? await ort.InferenceSession.create(await download(y.half), { executionProviders: ['webgpu'] }).catch(() => null)
+      : null;
+    if (y.half) half.value = !!fast; // so the download size shown is the file that came
+    const { model: session, device } = fast ? { model: fast, device: 'GPU' as const } : await download(y).then(bytes =>
+      onBestDevice(d => ort.InferenceSession.create(bytes, { executionProviders: [d === 'GPU' ? 'webgpu' : 'wasm'] })));
     let queue: Promise<unknown> = Promise.resolve();
     const run = (input: Tensor) => {
       const next = queue.then(async () => {
@@ -74,8 +110,8 @@ export function loadYolo(task: YoloTask): Promise<Loaded<Yolo>> {
   return load();
 }
 
-/** Megabytes to download the first time a lesson switches to this model: the model and the engine */
-export const firstMb = (task: YoloTask) => Math.round((YOLO[task].bytes + ENGINE_BYTES) / 1e6);
+/** Megabytes to download the first time a lesson switches to this model: the model this device runs, and the engine */
+export const firstMb = (task: YoloTask) => Math.round((fileOf(task).bytes + ENGINE_BYTES) / 1e6);
 
 /**
  * A lesson's switch to YOLO26: which model runs, and YOLO's copy once loaded.

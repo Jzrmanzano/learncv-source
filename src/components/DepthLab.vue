@@ -295,6 +295,11 @@ onMounted(async () => {
           work. Smaller still, the scale broke first: at 256 × 256 the distances came out about twice too far, because
           things that cover fewer pixels look farther away.
         </p>
+        <p class="mt-2 text-[0.95rem]">
+          Graphics cards that do 16-bit math get a 16-bit copy of the model: half the download, and on our test laptop
+          30% less time per picture. On our test picture its distances were typically 0.6% from the full copy's and at most
+          5%, far less than either is off from the truth.
+        </p>
       </div>
     </div>
 
