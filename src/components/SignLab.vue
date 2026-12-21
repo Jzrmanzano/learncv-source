@@ -288,7 +288,7 @@ onMounted(async () => {
 
 <template>
   <section id="views" class="fig lab-bench my-0" aria-label="Reading sign language letters">
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a letter"
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model a letter"
       ask-text="Turn on your camera and sign a letter, or open a photo of a hand signing one."
       :device="deviceText('hand model', tracker, loadError)" :state="loadError ? 'error' : tracker ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">

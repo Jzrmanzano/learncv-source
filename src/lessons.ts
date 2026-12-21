@@ -22,7 +22,7 @@ export interface PixelLesson extends LessonBase {
 
 /** A lesson where a trained model reads the picture instead of a formula */
 export interface ModelLesson extends LessonBase {
-  model: 'hands' | 'signs' | 'objects' | 'words' | 'people' | 'cutouts' | 'teach' | 'classify' | 'pose';
+  model: 'hands' | 'signs' | 'objects' | 'words' | 'people' | 'cutouts' | 'teach' | 'classify' | 'pose' | 'depth';
 }
 
 export type Lesson = PixelLesson | ModelLesson;
@@ -251,7 +251,7 @@ export const LESSONS: Lesson[] = [
     name: 'Classify',
     title: 'Naming the whole picture',
     text: 'A whole trained network this time, backbone and head: the Classify head from Model families, for real. EfficientNet-Lite0 learned from about 1.3 million ImageNet photos. It reads a 224 × 224 copy of the picture and gives each of 1,000 categories a score. The scores add up to 1, and the answer is simply the biggest. There is no box: it names the whole picture, not where anything is.',
-    try: 'Show it a mug, a keyboard or a banana, then your own face: ImageNet has no category for a person, so see what it calls you. Tap the thing to cover it with a gray square and watch its score fall, then cover the background instead. Last, open a photo or take a still, and press Map where it looks.',
+    try: 'Show it a mug, a keyboard or a banana, then your own face: ImageNet has no category for a person, so see what it calls you. Tap the thing to cover it with a gray square and watch its score fall, then cover the background instead. Last, open a photo or take a still, and press Map where it looks. Then switch to YOLO26n-cls and map it again: it reads only the middle square of the picture.',
     sliders: {
       score: ['Lowest score that counts as an answer, %', 1, 99, 30],
       top: ['Categories listed', 1, 10, 5],
@@ -274,7 +274,7 @@ export const LESSONS: Lesson[] = [
     name: 'Objects',
     title: 'Finding objects',
     text: 'No formula this time. A trained model, EfficientDet-Lite0, looks at the whole picture once and returns boxes, each with one of 80 labels and a score. The Object detection article shows the steps inside. Here you set the threshold that decides which boxes count.',
-    try: 'Hold a cup, a phone or a book up to the camera and lower the threshold slowly: dashed boxes turn solid, and some of them sit on nothing at all. Then show it something that is not one of its 80 labels, such as earbuds, a tumbler or a pen, and see what it calls it instead.',
+    try: 'Hold a cup, a phone or a book up to the camera and lower the threshold slowly: dashed boxes turn solid, and some of them sit on nothing at all. Then show it something that is not one of its 80 labels, such as earbuds, a tumbler or a pen, and see what it calls it instead. Last, switch to YOLO26n: compare its boxes, and its time per picture, with EfficientDet-Lite0\'s.',
     sliders: {
       score: ['Lowest score, %', 5, 95, 50],
       max: ['Most boxes', 1, 20, 10],
@@ -296,7 +296,7 @@ export const LESSONS: Lesson[] = [
     name: 'People',
     title: 'Cutting out a person',
     text: 'A segmentation model gives every pixel a score: how sure it is that the pixel is part of a person. This one, Google\'s person segmenter, is a 250 KB file and runs on every camera frame. A score is not yet a decision. As in the Threshold lesson, you choose the cut-off.',
-    try: 'Pick Scores to see the model\'s own answer: white is sure, black is sure not, and the green line is your threshold. Spread your fingers and tap between them. Then go back to Cut out and slide the threshold from 50 to 95: which parts of you go first? Raise Edge softness to fade the cut instead of snapping it.',
+    try: 'Pick Scores to see the model\'s own answer: white is sure, black is sure not, and the green line is your threshold. Spread your fingers and tap between them. Then go back to Cut out and slide the threshold from 50 to 95: which parts of you go first? Raise Edge softness to fade the cut instead of snapping it. Then switch to YOLO26n-seg: each person gets a mask of their own, and outside their boxes there is no score at all.',
     sliders: {
       score: ['Lowest score that counts as person, %', 1, 99, 50],
       soft: ['Edge softness, %', 0, 25, 0],
@@ -340,12 +340,22 @@ export const LESSONS: Lesson[] = [
     name: 'Pose',
     title: 'Tracking a body',
     text: 'The idea from Tracking a hand, on a whole body: a detector finds the person, then a second model places 33 points from the nose to the toes, each with a guess at its depth. Points are only the start. Three of them make an angle, and an angle with two thresholds makes a counter, the idea behind apps that count your exercise reps.',
-    try: 'Pick Left elbow and bend your arm slowly: the readout works the angle out from three points. Do five curls and watch the count. Then set both thresholds to 120 and hold your arm near 120°: the shaking alone adds reps, which is why a counter needs two thresholds with a gap between. Last, reach straight toward the camera. In the picture your arm looks short and the flat angle is far off; the 3D angle, from the model\'s depth guess, usually comes closer. Check the side view to see what it guessed, and remember it is a guess: it can be wrong the other way too.',
+    try: 'Pick Left elbow and bend your arm slowly: the readout works the angle out from three points. Do five curls and watch the count. Then set both thresholds to 120 and hold your arm near 120°: the shaking alone adds reps, which is why a counter needs two thresholds with a gap between. Last, reach straight toward the camera. In the picture your arm looks short and the flat angle is far off; the 3D angle, from the model\'s depth guess, usually comes closer. Check the side view to see what it guessed, and remember it is a guess: it can be wrong the other way too. Switch to YOLO26n-pose to compare: it gives 17 points and no depth, so every angle is flat.',
     sliders: {
       down: ['Bent: an angle under this, degrees', 20, 180, 90],
       up: ['Straight: an angle over this, degrees', 20, 180, 150],
       vis: ['Lowest visibility that counts, %', 0, 100, 50],
     },
     model: 'pose',
+  },
+  {
+    name: 'Depth',
+    title: 'Guessing distance from one camera',
+    text: 'Two eyes judge distance by comparing two views. A depth model has one camera, and guesses anyway: YOLO26n-depth gives every pixel a distance in meters, learned from millions of photos where the distances were measured. Red is near and blue is far, in the colors Ultralytics draws. Treat every number as an estimate: from one picture, a small thing up close and a big thing far away can look the same.',
+    try: 'Point the camera down a hallway or across a room and watch the colors run from red to blue. Tap the floor at your feet, then the far wall, and compare with what you know. Hold your hand close to the camera: it turns red, and the rest of the room shifts toward blue, because the colors stretch to fit each picture while the meters stay put. Then open a photo of a toy or a model, a dollhouse or a small car: the model may guess full-size distances. Slide the colors to 100% to see the depth alone, or to 0% for the bare picture.',
+    sliders: {
+      over: ['Colors over the picture, %', 0, 100, 60],
+    },
+    model: 'depth',
   },
 ];

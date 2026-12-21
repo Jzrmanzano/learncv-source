@@ -4,22 +4,32 @@ import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue
 import { link } from '../router';
 import { smoothPoints, type P3 } from '../smoothing';
 import { deviceText, loadPoseTracker, type Loaded } from '../vision';
-import { angleAt, BODY_BONES, BODY_NAMES, JOINTS, MIRROR, SIDE_COLOR } from './lab/body';
+import { firstMb, hitsOf, inputOf, pointsOf, useYolo, YOLO, YOLO_CONF } from '../yolo';
+import { angleAt, BODY_BONES, BODY_NAMES, COCO_BONES, COCO_IN_BLAZE, JOINTS, MIRROR, SIDE_COLOR } from './lab/body';
 import LabStage from './lab/LabStage.vue';
+import ModelSwitch from './lab/ModelSwitch.vue';
 import { dot, line } from './lab/skeleton';
 import { drawTag, useStage } from './lab/stage';
 import { ACCENT, INK } from './models/shared';
 
 const props = defineProps<{ params: Record<string, number>; stream: MediaStream | null }>();
 
+/**
+ * One body's points, in BlazePose's numbering of 33. YOLO26n-pose gives only
+ * COCO's 17 of them, with no depth: its other slots stay empty, and `present`
+ * says which slots the model filled.
+ */
 interface Body {
-  /** Canvas pixels, with the model's own depth guess as z */
+  /** Canvas pixels, with BlazePose's own depth guess as z (0 for YOLO) */
   pts: P3[];
-  /** The model's 3D guess in whole centimeters, with the point between the hips at 0, 0, 0 */
-  world: P3[];
-  /** How likely each point is to be in view rather than hidden, from 0 to 1 */
+  /** BlazePose's 3D guess in whole centimeters, with the point between the hips at 0, 0, 0; null for YOLO, which has none */
+  world: P3[] | null;
+  /** How likely each point is to be in view, from 0 to 1: BlazePose's visibility, or YOLO's confidence */
   vis: number[];
+  present: readonly number[];
 }
+/** One frame's points before mirroring and smoothing, with world in meters instead of centimeters */
+type Raw = Body;
 
 /** How much of the last frame a still point keeps, like the hand lesson's Smoothing slider at 6 */
 const SMOOTH = 0.6;
@@ -43,7 +53,7 @@ const phase = ref<'bent' | 'straight' | null>(null);
 let mode: 'VIDEO' | 'IMAGE' = 'VIDEO';
 let busy = false; // true while the model changes settings and can't be asked
 /** Last frame's points before rounding, to smooth the next frame with */
-let previous: { pts: P3[]; world: P3[] } | null = null;
+let previous: { pts: P3[]; world: P3[] | null } | null = null;
 
 const joint = computed(() => JOINTS.find(j => j.id === jointId.value)!);
 const floor = computed(() => props.params.vis / 100);
@@ -64,9 +74,29 @@ const stage = useStage(canvas, () => props.stream, {
     }
   },
   detect(c, still) {
+    if (onYolo.value) {
+      const y = yolo.value?.model;
+      if (!y) return;
+      // Timed from preparing the picture to reading the answer, as MediaPipe's own call is
+      return stage.timed(() => {
+        const { input, fit } = inputOf(c, 'pose');
+        return y.run(input).then(([out]) => {
+          if (!onYolo.value) return;
+          const best = hitsOf(out, fit, YOLO_CONF, c.width, c.height)[0]; // the most confident person
+          if (!best) return take(null, still);
+          // Into BlazePose's numbering, so the joints, bones and mirroring are the same for both models
+          const pts = BODY_NAMES.map((): P3 => [0, 0, 0]), vis = BODY_NAMES.map(() => 0);
+          pointsOf(out, best.row, fit).forEach(([x, y2, conf], k) => {
+            pts[COCO_IN_BLAZE[k]] = [x, y2, 0];
+            vis[COCO_IN_BLAZE[k]] = conf;
+          });
+          take({ pts, world: null, vis, present: COCO_IN_BLAZE }, still);
+        });
+      });
+    }
     const t = tracker.value?.model;
     if (!t || busy || mode !== (still ? 'IMAGE' : 'VIDEO')) return;
-    take(stage.timed(() => (still ? t.detect(c) : t.detectForVideo(c, performance.now()))), still);
+    take(fromMediaPipe(stage.timed(() => (still ? t.detect(c) : t.detectForVideo(c, performance.now())))), still);
   },
   draw,
   clear() {
@@ -76,44 +106,63 @@ const stage = useStage(canvas, () => props.stream, {
   },
 });
 
-function take(r: PoseLandmarkerResult, still: boolean) {
+function fromMediaPipe(r: PoseLandmarkerResult): Raw | null {
   const marks = r.landmarks[0], world = r.worldLandmarks[0];
-  if (!marks || !world) {
+  if (!marks || !world) return null;
+  const { width: w, height: h } = canvas.value!;
+  return {
+    pts: marks.map((m): P3 => [m.x * w, m.y * h, m.z]),
+    world: world.map((m): P3 => [m.x, m.y, m.z]),
+    vis: marks.map(m => m.visibility ?? 0),
+    present: IN_ORDER,
+  };
+}
+
+function take(raw: Raw | null, still: boolean) {
+  if (!raw) {
     previous = body.value = null;
     if (!still) count();
     return;
   }
-  const { width: w, height: h } = canvas.value!;
   // A photo is read as it is; the camera view is mirrored, so its left and right are swapped back
-  const order = still ? IN_ORDER : MIRROR;
-  let pts = order.map((k): P3 => [marks[k].x * w, marks[k].y * h, marks[k].z]);
-  let meters = order.map((k): P3 => [world[k].x, world[k].y, world[k].z]);
+  const order = still ? IN_ORDER : MIRROR, world = raw.world;
+  let pts = order.map(k => raw.pts[k]), meters = world && order.map(k => world[k]);
+  const across = (p: P3[]) => Math.hypot(p[11][0] - p[12][0], p[11][1] - p[12][1]); // shoulder to shoulder
   if (!still && previous) {
-    pts = smoothPoints(previous.pts, pts, SMOOTH, Math.hypot(pts[11][0] - pts[12][0], pts[11][1] - pts[12][1]));
-    meters = smoothPoints(previous.world, meters, SMOOTH, Math.hypot(meters[11][0] - meters[12][0], meters[11][1] - meters[12][1]));
+    pts = smoothPoints(previous.pts, pts, SMOOTH, across(pts));
+    if (meters && previous.world) meters = smoothPoints(previous.world, meters, SMOOTH, across(meters));
   }
   previous = still ? null : { pts, world: meters };
   // Whole centimeters, so every number in the readout can be checked by hand
-  const cm = meters.map(p => p.map(v => Math.round(v * 100)) as P3);
-  body.value = { pts, world: cm, vis: order.map(k => marks[k].visibility ?? 0) };
+  const cm = meters && meters.map(p => p.map(v => Math.round(v * 100)) as P3);
+  body.value = { pts, world: cm, vis: order.map(k => raw.vis[k]), present: raw.present };
   if (!still) count();
 }
 
 // The angle at the picked joint, in 3D and as it looks in the picture
 
+/** A point in whole picture pixels, flat, so the 2D readout can be checked by hand */
+const px = (p: P3): P3 => [Math.round(p[0]), Math.round(p[1]), 0];
+
 const angles = computed(() => {
   const b = body.value;
   if (!b) return null;
-  const [i, j, k] = joint.value.at;
-  return { world: angleAt(b.world[i], b.world[j], b.world[k]), flat: angleAt(b.pts[i], b.pts[j], b.pts[k], true), vis: [b.vis[i], b.vis[j], b.vis[k]] };
+  const [i, j, k] = joint.value.at, w = b.world;
+  return {
+    world: w ? angleAt(w[i], w[j], w[k]) : null,
+    flat: angleAt(px(b.pts[i]), px(b.pts[j]), px(b.pts[k]), true),
+    vis: [b.vis[i], b.vis[j], b.vis[k]],
+  };
 });
+/** The angle that counts: the 3D one where the model gives depth, otherwise the flat one */
+const main = computed(() => angles.value && (angles.value.world ?? angles.value.flat));
 /** Whether all three of the joint's points are likely enough to be in view to count */
 const seen = computed(() => !!angles.value && Math.min(...angles.value.vis) >= floor.value);
 
 // The counter: bent below one threshold, then straight above another, makes one rep
 
 function count() {
-  const a = angles.value, deg = a && seen.value ? a.world.degrees : NaN;
+  const deg = main.value && seen.value ? main.value.degrees : NaN;
   history.value = [...history.value.slice(1 - HISTORY), deg];
   if (Number.isNaN(deg)) return;
   const { down, up } = props.params;
@@ -151,12 +200,14 @@ const phaseText = computed(() => {
 const headline = computed(() => {
   if (!stage.source.value) return 'No picture yet';
   const a = angles.value;
-  return a ? `${joint.value.name} ${Math.round(a.world.degrees)}°` : 'No body found';
+  return a ? `${joint.value.name} ${Math.round((a.world ?? a.flat).degrees)}°${a.world ? '' : ', 2D'}` : 'No body found';
 });
 const subline = computed(() => {
   const a = angles.value;
   if (!a) return '';
-  return `In 3D, from the model's guess. Flat in the picture it looks ${Math.round(a.flat.degrees)}°.`;
+  return a.world
+    ? `In 3D, from the model's guess. Flat in the picture it looks ${Math.round(a.flat.degrees)}°.`
+    : 'Flat, in the picture. YOLO26n-pose gives 17 points with no depth, so there is no 3D angle.';
 });
 
 /** A real minus sign, not a hyphen */
@@ -164,37 +215,43 @@ const num = (n: number, digits = 0) => (n < 0 ? `−${(-n).toFixed(digits)}` : n
 const signed = (n: number, first: boolean) => (first ? num(n) : n < 0 ? `− ${-n}` : `+ ${n}`);
 const vec = (v: readonly number[]) => `(${v.map(n => num(n)).join(', ')})`;
 
-/** The angle worked through, in whole centimeters. Lines stay under about 32 characters. */
+/**
+ * The angle worked through: in whole centimeters in 3D for BlazePose, in whole
+ * picture pixels in 2D for YOLO. Lines stay under about 32 characters.
+ */
 const readout = computed(() => {
   const a = angles.value, b = body.value;
   if (!a || !b) return 'The angle is worked out here once the model finds a body.';
-  const [i, j, k] = joint.value.at, w = a.world, [n1, n2, n3] = [i, j, k].map(shortName);
-  const pt = (n: number) => `${shortName(n).padEnd(9)}${vec(b.world[n])}`;
+  const [i, j, k] = joint.value.at, [n1, n2, n3] = [i, j, k].map(shortName);
+  const world = b.world, w = a.world ?? a.flat, unit = world ? 'cm' : 'px';
+  const keep = (v: readonly number[]) => (world ? v : v.slice(0, 2)); // a flat angle has no z to show
+  const id = (n: number) => (world ? n : COCO_IN_BLAZE.indexOf(n)); // each model's own point numbers
+  const pt = (n: number) => `${shortName(n).padEnd(9)}${vec(world ? world[n] : keep(px(b.pts[n])))}`;
   return [
     joint.value.name.toLowerCase(),
-    `${n1} ${i}, ${n2} ${j}, ${n3} ${k}`,
+    `${n1} ${id(i)}, ${n2} ${id(j)}, ${n3} ${id(k)}`,
     '',
-    'in 3D, cm from the hips',
+    world ? 'in 3D, cm from the hips' : 'in 2D, picture pixels',
     pt(i), pt(j), pt(k),
     '',
     `a = ${n1} − ${n2}`,
-    `  = ${vec(w.u)}, ${w.lu.toFixed(1)} cm`,
+    `  = ${vec(keep(w.u))}, ${w.lu.toFixed(1)} ${unit}`,
     `b = ${n3} − ${n2}`,
-    `  = ${vec(w.v)}, ${w.lv.toFixed(1)} cm`,
-    `a·b = ${w.products.map((p, n) => signed(p, n === 0)).join(' ')}`,
+    `  = ${vec(keep(w.v))}, ${w.lv.toFixed(1)} ${unit}`,
+    `a·b = ${keep(w.products).map((p, n) => signed(p, n === 0)).join(' ')}`,
     `    = ${num(w.dot)}`,
     `cos = ${num(w.dot)} ÷ (${w.lu.toFixed(1)} × ${w.lv.toFixed(1)})`,
     // Three decimals: near −1 and 1 the angle changes fast, and two would be off by degrees
     `    = ${num(w.cos, 3)}`,
     `angle = acos(${num(w.cos, 3)}) = ${Math.round(w.degrees)}°`,
     '',
-    `flat, in the picture: ${Math.round(a.flat.degrees)}°`,
-    `visibility ${a.vis.map(v => v.toFixed(2)).join(', ')}`,
+    world ? `flat, in the picture: ${Math.round(a.flat.degrees)}°` : 'no depth, so no 3D angle',
+    `${world ? 'visibility' : 'confidence'} ${a.vis.map(v => v.toFixed(2)).join(', ')}`,
   ].join('\n');
 });
 
 /** Points the model placed but thinks are hidden, under the visibility threshold */
-const hidden = computed(() => (body.value ? body.value.vis.flatMap((v, i) => (v < floor.value ? [i] : [])) : []));
+const hidden = computed(() => (body.value ? body.value.present.filter(i => body.value!.vis[i] < floor.value) : []));
 
 // The 3D guess, seen from the front or the side
 
@@ -211,17 +268,17 @@ function draw(ctx: CanvasRenderingContext2D) {
   if (!b || !a) return;
   const solid = (i: number) => b.vis[i] >= floor.value;
   ctx.lineCap = 'round';
-  for (const [i, j, side] of BODY_BONES) {
+  for (const [i, j, side] of b.world ? BODY_BONES : COCO_BONES) {
     ctx.globalAlpha = solid(i) && solid(j) ? 1 : 0.35; // a bone to a hidden point is drawn faint
     line(ctx, b.pts[i], b.pts[j], 6, 'rgb(255 255 255 / 0.85)'); // a white edge keeps the colors readable on any background
     line(ctx, b.pts[i], b.pts[j], 3, SIDE_COLOR[side]);
   }
   ctx.globalAlpha = 1;
-  b.pts.forEach((p, i) => {
-    const r = i < 11 ? 2.5 : 4; // the face's eleven points are close together
+  for (const i of b.present) {
+    const p = b.pts[i], r = i < 11 ? 2.5 : 4; // the face's points are close together
     if (solid(i)) dot(ctx, p, r, '#ffffff', INK, 1.5);
     else dot(ctx, p, r, 'rgb(255 255 255 / 0.3)', 'rgb(15 23 41 / 0.45)', 1.5);
-  });
+  }
   // The joint: its two bones, an arc for the angle, and the angle itself
   const [i, j, k] = joint.value.at, [pi, pj, pk] = [b.pts[i], b.pts[j], b.pts[k]];
   for (const p of [pi, pk]) {
@@ -238,7 +295,7 @@ function draw(ctx: CanvasRenderingContext2D) {
   ctx.strokeStyle = ACCENT;
   ctx.stroke();
   dot(ctx, pj, 7, ACCENT, '#ffffff', 2.5);
-  drawTag(ctx, `${Math.round(a.world.degrees)}°`, pj[0] + 14, pj[1] - 32, ACCENT);
+  drawTag(ctx, `${Math.round((a.world ?? a.flat).degrees)}°${a.world ? '' : ' 2D'}`, pj[0] + 14, pj[1] - 32, ACCENT);
 }
 
 /** Tapping near one of the eight joints picks it */
@@ -256,12 +313,24 @@ function pick(e: PointerEvent) {
 
 const banner = computed(() => {
   if (!stage.source.value || loadError.value) return '';
-  if (!tracker.value) return 'Loading the pose model…';
+  if (!status.value.ready) return onYolo.value ? `Loading ${YOLO.pose.name}…` : 'Loading the pose model…';
   if (body.value) return '';
   return stage.source.value === 'camera'
     ? 'No body found. Step back until your head, shoulders and hips are in view.'
     : 'No body found in this photo.';
 });
+
+const { engine, yolo, yoloError, onYolo } = useYolo('pose', () => {
+  stage.ms.value = 0;
+  previous = body.value = null; // the two models' points don't mix
+  startAgain();
+  stage.showPhoto();
+});
+
+/** LabStage's line about the model, for whichever one runs */
+const status = computed(() => onYolo.value
+  ? { device: deviceText(`${YOLO.pose.name} model`, yolo.value, yoloError.value, firstMb('pose')), ready: !!yolo.value, error: yoloError.value }
+  : { device: deviceText('pose model', tracker.value, loadError.value, 10), ready: !!tracker.value, error: loadError.value });
 
 watch(jointId, startAgain);
 // A photo is drawn once, so redraw it when something drawn on it changes
@@ -282,9 +351,10 @@ onMounted(async () => {
 
 <template>
   <section id="views" class="fig lab-bench my-0" aria-label="Body pose">
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a body"
+    <ModelSwitch v-model="engine" task="pose" :mediapipe="['BlazePose lite', 5_777_746]" />
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model a body"
       ask-text="Turn on your camera and step back until your upper body is in view, or open a photo of a person."
-      :device="deviceText('pose model', tracker, loadError, 10)" :state="loadError ? 'error' : tracker ? 'ready' : 'loading'"
+      :device="status.device" :state="status.error ? 'error' : status.ready ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
       <canvas ref="canvas" class="size-full object-contain" :class="body ? 'cursor-pointer' : ''"
         role="img" :aria-label="angles ? headline : 'Camera or photo view'" @pointerdown="pick"></canvas>
@@ -322,7 +392,8 @@ onMounted(async () => {
             </svg>
             <p class="mt-2 text-sm text-ink-soft">
               A rep is a bend under {{ params.down }}°, then a stretch back over {{ params.up }}°. Between the two lines nothing
-              changes, so a shaky angle near one line cannot count twice.
+              changes, so a shaky angle near one line cannot count twice.<template v-if="body && !body.world"> With
+                YOLO26n-pose it counts the flat angle.</template>
             </p>
           </template>
           <p v-else class="text-[0.95rem] text-ink-soft">
@@ -341,16 +412,20 @@ onMounted(async () => {
       <div>
         <h3 class="font-bold">Depth from one camera</h3>
         <p class="mt-2 text-[0.95rem]">
-          One camera gives a flat picture, yet every point comes with a depth. The model guesses it, from how bodies are
+          One camera gives a flat picture, yet BlazePose gives every point a depth. It guesses it from how bodies are
           built, the way you can tell from a photo that an arm points at you. Turn the guess to the side to see it.
         </p>
+        <p v-if="body && !body.world" class="well mt-3 p-4 text-[0.95rem]">
+          YOLO26n-pose gives no depth, only where each point is in the picture, so there is nothing to turn.
+        </p>
+        <template v-else>
         <div class="mt-3 flex gap-2" role="group" aria-label="Look from">
           <button type="button" class="btn px-3 py-1.5 text-sm" :aria-pressed="view === 'front'" @click="view = 'front'">Front</button>
           <button type="button" class="btn px-3 py-1.5 text-sm" :aria-pressed="view === 'side'" @click="view = 'side'">Side</button>
         </div>
         <svg viewBox="-110 -110 220 220" class="well mt-3 aspect-square w-full max-w-72" role="img"
           :aria-label="body ? `The model's 3D guess, from the ${view}` : 'The 3D guess appears here'">
-          <template v-if="body">
+          <template v-if="body?.world">
             <line v-for="[a, b2, side] in BODY_BONES" :key="`${a}-${b2}`" :x1="across(body.world[a])" :y1="body.world[a][1]"
               :x2="across(body.world[b2])" :y2="body.world[b2][1]" :stroke="isJointBone(a, b2) ? ACCENT : SIDE_COLOR[side]"
               :stroke-width="isJointBone(a, b2) ? 4 : 2.5" stroke-linecap="round" :opacity="body.vis[a] >= floor && body.vis[b2] >= floor ? 1 : 0.35" />
@@ -360,11 +435,17 @@ onMounted(async () => {
           <text v-if="view === 'side'" x="-104" y="104" font-size="10" :fill="INK">← toward the camera</text>
           <text v-else x="-104" y="104" font-size="10" :fill="INK">as the camera sees it</text>
         </svg>
+        </template>
       </div>
 
       <div>
         <h3 class="font-bold">Points it cannot see</h3>
-        <p class="mt-2 text-[0.95rem]">
+        <p v-if="onYolo" class="mt-2 text-[0.95rem]">
+          YOLO26n-pose places all 17 of its points every time, even ones it cannot see. Each comes with what Ultralytics
+          calls a confidence, used here in place of visibility: under {{ params.vis }}% a point is drawn faint, and the
+          counter pauses.
+        </p>
+        <p v-else class="mt-2 text-[0.95rem]">
           The model places all 33 points every time, even behind your back or outside the picture. Each comes with a
           visibility score: how likely it is that the point is really in view. Under {{ params.vis }}% it is drawn faint here,
           and the counter pauses.
@@ -374,14 +455,24 @@ onMounted(async () => {
             {{ BODY_NAMES[i] }} <span class="opacity-60">{{ body!.vis[i].toFixed(2) }}</span>
           </li>
         </ul>
-        <p v-else-if="body" class="mt-3 text-sm text-ink-soft">All 33 points are at {{ params.vis }}% or more.</p>
+        <p v-else-if="body" class="mt-3 text-sm text-ink-soft">All {{ body.present.length }} points are at {{ params.vis }}% or more.</p>
 
+        <template v-if="onYolo">
+          <h3 class="mt-6 font-bold">One model, one pass</h3>
+          <p class="mt-2 text-[0.95rem]">
+            YOLO26n-pose finds every person and their 17 points in a single pass over a 640 × 640 copy of the picture:
+            each box comes with its own points. There is no second model and no crop. This page follows the person
+            whose box scores highest.
+          </p>
+        </template>
+        <template v-else>
         <h3 class="mt-6 font-bold">Two models in one file</h3>
         <p class="mt-2 text-[0.95rem]">
           As in <a class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-2 hover:decoration-accent" :href="link('lab', 'hands')">Tracking a hand</a>,
           a detector finds the person on a 224 × 224 copy of the picture, then a points model reads a 256 × 256 crop around
           them and places the 33 points. On the camera, the detector only runs again when the points model loses you.
         </p>
+        </template>
       </div>
     </div>
 
@@ -391,6 +482,10 @@ onMounted(async () => {
         href="https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener">MediaPipe Pose Landmarker</a>,
       the lite version of BlazePose GHUM 3D, by Google, Apache License 2.0. The full and heavy versions are more
       accurate but slower, and the heavy one is too big for this site to serve.
+      <template v-if="onYolo">
+        Second model: <a class="font-semibold text-ink underline decoration-line decoration-2 underline-offset-2 hover:decoration-accent"
+          href="https://docs.ultralytics.com/models/yolo26/" target="_blank" rel="noopener">YOLO26n-pose</a>, by Ultralytics, AGPL-3.0.
+      </template>
       <a class="font-semibold text-accent underline decoration-accent/40 decoration-2 underline-offset-2 hover:decoration-accent" :href="link('credits')">All credits and licenses</a>
     </p>
   </section>

@@ -8,7 +8,7 @@
 
 A short computer vision course that runs in your browser. It starts with a picture as a grid of numbers and works up to real models that find objects and track your hand, live on your camera.
 
-[**Open the course →**](https://learncv.jstarmanzano.workers.dev) &nbsp;·&nbsp; [Run it locally](#run-it-locally) &nbsp;·&nbsp; [How it fits together](#how-it-fits-together) &nbsp;·&nbsp; [Credits](#credits)
+[**Open the course →**](https://learncv.jstarmanzano.workers.dev) &nbsp;·&nbsp; [Run it locally](#run-it-locally) &nbsp;·&nbsp; [How it fits together](#how-it-fits-together) &nbsp;·&nbsp; [Credits](#credits) &nbsp;·&nbsp; [License](#license)
 
 <br>
 
@@ -18,7 +18,7 @@ A short computer vision course that runs in your browser. It starts with a pictu
 
 ## The course
 
-Twenty-three steps in six units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
+Twenty-five steps in eight units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
 
 | | Step | | What happens |
 | :-- | :-- | :-- | :-- |
@@ -35,22 +35,26 @@ Twenty-three steps in six units, taken in order. <kbd>Lab</kbd> steps run on you
 | **Unit 2** | **How networks see** | | *Networks that learn their own kernels, the model families built on them, a classifier that names the whole picture, and a backbone you can teach* |
 | 2.1 | [From pixels to features](https://learncv.jstarmanzano.workers.dev/#/models/pixels-to-features) | <kbd>Read</kbd> | Kernels a network learns instead of being given |
 | 2.2 | [Model families](https://learncv.jstarmanzano.workers.dev/#/models/model-families) | <kbd>Read</kbd> | How CNN, ResNet, YOLO, U-Net and the rest are related |
-| 2.3 | [Naming the whole picture](https://learncv.jstarmanzano.workers.dev/#/lab/classify) | <kbd>Lab</kbd> | EfficientNet-Lite0 scores 1,000 categories; cover parts of the picture to map where it looks |
+| 2.3 | [Naming the whole picture](https://learncv.jstarmanzano.workers.dev/#/lab/classify) | <kbd>Lab</kbd> | EfficientNet-Lite0 or YOLO26n-cls scores 1,000 categories; cover parts of the picture to map where it looks |
 | 2.4 | [Teach it your own things](https://learncv.jstarmanzano.workers.dev/#/lab/teach) | <kbd>Lab</kbd> | A backbone with no head: your examples and a vote, by features or by pixels |
 | **Unit 3** | **Object detection**, inside Model families | | *What is in the picture, and where* |
 | 3.1 | [Object detection](https://learncv.jstarmanzano.workers.dev/#/models/object-detection) | <kbd>Read</kbd> | Every cell guesses, weak guesses drop, duplicates go |
-| 3.2 | [Finding objects](https://learncv.jstarmanzano.workers.dev/#/lab/objects) | <kbd>Lab</kbd> | EfficientDet-Lite0 boxes 80 kinds of thing |
+| 3.2 | [Finding objects](https://learncv.jstarmanzano.workers.dev/#/lab/objects) | <kbd>Lab</kbd> | EfficientDet-Lite0 or YOLO26n boxes 80 kinds of thing |
 | 3.3 | [Finding what you type](https://learncv.jstarmanzano.workers.dev/#/lab/words) | <kbd>Lab</kbd> | OWL-ViT looks for whatever words you type |
 | **Unit 4** | **Segmentation**, inside Model families | | *A category for every pixel, instead of a box around each thing* |
 | 4.1 | [Segmentation](https://learncv.jstarmanzano.workers.dev/#/models/segmentation) | <kbd>Read</kbd> | Scores for every pixel, and why a segmenter shrinks the picture then grows it back |
-| 4.2 | [Cutting out a person](https://learncv.jstarmanzano.workers.dev/#/lab/people) | <kbd>Lab</kbd> | Google's person segmenter scores every pixel; you pick the cut-off |
+| 4.2 | [Cutting out a person](https://learncv.jstarmanzano.workers.dev/#/lab/people) | <kbd>Lab</kbd> | Google's person segmenter scores every pixel, or YOLO26n-seg gives each person a mask; you pick the cut-off |
 | 4.3 | [Cutting out what you tap](https://learncv.jstarmanzano.workers.dev/#/lab/cutouts) | <kbd>Lab</kbd> | MagicTouch cuts out whatever you mark, with no list of categories |
 | **Unit 5** | **Hand tracking**, inside Model families | | *A detector and a points model, working as a pair* |
 | 5.1 | [Hand tracking](https://learncv.jstarmanzano.workers.dev/#/models/hand-tracking) | <kbd>Read</kbd> | Why a hand takes two models, and how 21 points become a gesture |
 | 5.2 | [Tracking a hand](https://learncv.jstarmanzano.workers.dev/#/lab/hands) | <kbd>Lab</kbd> | MediaPipe places 21 points on your hand |
 | 5.3 | [Reading sign language letters](https://learncv.jstarmanzano.workers.dev/#/lab/signs) | <kbd>Lab</kbd> | Your hand, matched against 2,122 example hands |
 | **Unit 6** | **Body pose**, inside Model families | | *The Find points head on a whole body* |
-| 6.1 | [Tracking a body](https://learncv.jstarmanzano.workers.dev/#/lab/pose) | <kbd>Lab</kbd> | 33 points, the angle at a joint worked out in 3D, and a rep counter with two thresholds |
+| 6.1 | [Tracking a body](https://learncv.jstarmanzano.workers.dev/#/lab/pose) | <kbd>Lab</kbd> | 33 points, the angle at a joint worked out in 3D, and a rep counter with two thresholds; or YOLO26n-pose's 17, in 2D |
+| **Unit 7** | **Depth** | | *A distance for every pixel, from one ordinary camera* |
+| 7.1 | [Guessing distance from one camera](https://learncv.jstarmanzano.workers.dev/#/lab/depth) | <kbd>Lab</kbd> | YOLO26n-depth gives every pixel a distance in meters; tap one, and see why it is only an estimate |
+| **Unit 8** | **Choosing a model** | | *The same four jobs done by two kinds of model* |
+| 8.1 | [MediaPipe or YOLO26](https://learncv.jstarmanzano.workers.dev/#/models/mediapipe-or-yolo26) | <kbd>Read</kbd> | How each pair was trained, what it outputs and how it runs here, with a source for every training fact |
 
 ### Inside a step
 
@@ -107,6 +111,7 @@ src/
 ├─ models.ts         the readings; each one is a Vue file in pages/articles/
 ├─ image.ts          pixel math shared by the formula lessons
 ├─ vision.ts         loads the MediaPipe embedding, hand, object and segmentation models
+├─ yolo.ts           loads the YOLO26 models into ONNX Runtime Web, and reads their answers
 ├─ finder.ts         loads OWL-ViT through Transformers.js
 ├─ parts.ts          joins a model stored in parts back into one file
 ├─ signs.ts          the ASL example hands, and the signs you teach
@@ -117,7 +122,7 @@ src/
    ├─ lab/           drawing and geometry for the Lab
    └─ models/        the interactive figures in the readings
 public/models/       model files served with the site, with NOTICE.txt
-scripts/             rebuild the changed and split model files from their originals
+scripts/             rebuild the changed, split and exported model files from their originals
 third_party/         license files the build copies into dist/licenses/
 ```
 
@@ -158,6 +163,7 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 | [OWL-ViT (ViT-B/32)](https://huggingface.co/google/owlvit-base-patch32) | Google Research | Apache 2.0 | 3.3 | **Changed**: one step in 32-bit floats, split in five parts |
 | [MediaPipe Selfie Segmentation](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter) | Google | Apache 2.0 | 4.2 | Unchanged |
 | [MediaPipe MagicTouch v2](https://developers.google.com/edge/mediapipe/solutions/vision/interactive_segmenter) | Google | Apache 2.0 | 4.3 | Unchanged, split in two parts |
+| [YOLO26n, YOLO26n-cls, -seg, -pose and -depth](https://docs.ultralytics.com/models/yolo26/) | Ultralytics | AGPL-3.0 | 2.3, 3.2, 4.2, 6.1, 7.1 | **Changed**: exported from PyTorch to ONNX |
 | [ASLNow! fingerspelling](https://huggingface.co/datasets/sid220/asl-now-fingerspelling) | Sidney Trzepacz | MIT | 5.3 | **Changed**: reduced to the hand shapes the lesson compares |
 
 [`public/models/NOTICE.txt`](public/models/NOTICE.txt) gives the source, pinned revision and checksum of every file.
@@ -183,6 +189,8 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 
 **Person segmentation model.** [MediaPipe Selfie Segmentation](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter), the square 256 × 256 model, by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The model file in `public/models/` is included unchanged; see [`public/models/NOTICE.txt`](public/models/NOTICE.txt) for its source and checksum. There is no paper; its [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf) (Tingbo Hou, Siargey Pisarchyk and Karthik Raveendran, May 2021) describes how it was built and its fairness results, which the Segmentation reading quotes.
 
+**YOLO26 models.** [YOLO26n, YOLO26n-cls, YOLO26n-seg, YOLO26n-pose](https://docs.ultralytics.com/models/yolo26/) and [YOLO26n-depth](https://docs.ultralytics.com/tasks/depth/) by Ultralytics, under the [GNU Affero General Public License v3.0](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) (AGPL-3.0). The files in `public/models/yolo26/` are **changed**: `scripts/yolo26-export.py` exports Ultralytics' released PyTorch weights ([assets v8.4.0](https://github.com/ultralytics/assets/releases/tag/v8.4.0)) to ONNX with the Ultralytics Python package, also AGPL-3.0, keeping the end-to-end head that needs no non-max suppression. The depth model is exported at 512 × 512 instead of the 768 it was trained at: the script's header gives the measurements behind that. [`public/models/NOTICE.txt`](public/models/NOTICE.txt) gives the sources and checksums. The classifier's 1,000 labels are ImageNet's, in the same order as `src/components/lab/imagenet.ts`, and the other three use COCO's 80, in the same order as `src/components/lab/coco.ts`. Ultralytics trained them on [COCO](https://docs.ultralytics.com/datasets/detect/coco/), after [Objects365](https://docs.ultralytics.com/datasets/detect/objects365/) for the detector, and on [ImageNet](https://docs.ultralytics.com/datasets/classify/imagenet/) for the classifier. The depth model was trained on a mix of about 2.19 million indoor and outdoor images, which Ultralytics does not list. Paper: Glenn Jocher, Jing Qiu, Mengyu Liu, Shuai Lyu, Fatih Cagatay Akyon and Muhammet Esat Kalfaoglu, *Ultralytics YOLO26: Unified Real-Time End-to-End Vision Models*, 2026 ([arXiv:2606.03748](https://arxiv.org/abs/2606.03748)).
+
 **Interactive segmentation model.** [MediaPipe MagicTouch, version 2](https://developers.google.com/edge/mediapipe/solutions/vision/interactive_segmenter), by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The file is unchanged, but at 30.5 MB it is over Cloudflare's 25 MiB limit, so `scripts/magic-touch.mjs` checks its checksum and cuts it into two parts in `public/models/magic-touch/`, which the page joins. [`public/models/NOTICE.txt`](public/models/NOTICE.txt) gives the source and checksums. There is no paper; the [model card](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MagicTouch.pdf) (Valentin Bazarevsky and Ben Hahn, March 2023) describes version 1.
 
 </details>
@@ -193,7 +201,7 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 | :-- | :-- | :-- | :-- |
 | [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) | Google | Apache 2.0 | Running the classifying, embedding, hand, pose, object and segmentation models in the page |
 | [Transformers.js](https://github.com/huggingface/transformers.js) | Hugging Face | Apache 2.0 | Reading typed words and running OWL-ViT in the page |
-| [ONNX Runtime Web](https://onnxruntime.ai) | Microsoft | MIT | The engine under Transformers.js |
+| [ONNX Runtime Web](https://onnxruntime.ai) | Microsoft | MIT | The engine under Transformers.js, and the one that runs YOLO26 |
 | [Vue](https://vuejs.org) | Evan You and Vue contributors | MIT | Pages and interactivity |
 | [Vite](https://vite.dev) | VoidZero Inc. and Vite contributors | MIT | Bundling |
 | [Tailwind CSS](https://tailwindcss.com) | Tailwind Labs | MIT | Styling |
@@ -202,3 +210,9 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 | [Fontsource](https://fontsource.org) | Fontsource contributors | MIT | Packaging the fonts |
 
 The build copies the license and notice files of MediaPipe, Transformers.js (with its tokenizer and Jinja libraries), ONNX Runtime and ASLNow! into `dist/licenses/`, as their licenses ask. The `onnxruntime-web` package ships without its own, so those come from `third_party/onnxruntime/`, and the ASLNow! license is in `third_party/aslnow/`.
+
+## License
+
+LearnCV is released under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0), because it ships Ultralytics' YOLO26 models, which are under that license. If you run a changed copy of the site for other people, the AGPL asks you to offer them its source code too.
+
+The models, data, libraries and fonts listed under [Credits](#credits) keep their own licenses: Apache 2.0, MIT and OFL 1.1, all of which allow them to be shipped together with AGPL-3.0 code.

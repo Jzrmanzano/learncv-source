@@ -302,7 +302,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a picture"
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model a picture"
       ask-text="Open a photo, or turn on your camera and take a picture. Then tap what to cut out."
       :device="deviceLine" :state="loadError ? 'error' : cutter ? 'ready' : 'loading'"
       :ms="0" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
