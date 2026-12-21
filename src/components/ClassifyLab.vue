@@ -354,7 +354,7 @@ onMounted(async () => {
 <template>
   <section id="views" class="fig lab-bench my-0" aria-label="Image classification">
     <ModelSwitch v-model="engine" task="classify" :mediapipe="['EfficientNet-Lite0', 18_582_189]" />
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model one thing"
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model one thing"
       ask-text="Turn on your camera, or open a photo of one thing, such as a mug, a plant, a pet or a shoe."
       :device="status.device" :state="status.error ? 'error' : status.ready ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
@@ -364,7 +364,7 @@ onMounted(async () => {
     </LabStage>
     <div v-if="stage.source.value" class="flex flex-wrap items-center justify-between gap-2 text-sm">
       <p class="text-ink-soft">
-        Tap or drag on the picture to put the gray cover there.<template v-if="onYolo"> YOLO26n-cls reads only the middle
+        Tap or drag on the output to put the gray cover there.<template v-if="onYolo"> YOLO26n-cls reads only the middle
           square, shrunk to 224 × 224, as Ultralytics prepares a picture: the dimmed sides are cut off, so a cover there
           changes nothing.</template>
       </p>

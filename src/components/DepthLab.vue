@@ -168,7 +168,7 @@ const ticks = computed(() => {
 
 const pointText = computed(() => {
   const d = pickedDepth.value, p = picked.value, c = canvas.value, s = scale.value;
-  if (d === null || !p || !c || !s) return 'Tap the picture to see the distance the model guessed for that pixel, and its color, worked out.';
+  if (d === null || !p || !c || !s) return 'Tap the output to see the distance the model guessed for that pixel, and its color, worked out.';
   const L = Math.log(d) + CALIBRATION, inv = 1 / d, f = onScale(d, s);
   const at = (v: number, size: number) => (((v + 0.5) * n) / size - 0.5).toFixed(1);
   const shown = f.toFixed(3), end = +shown > 1 ? ', past the red end: red' : +shown < 0 ? ', past the blue end: blue' : '';
@@ -202,7 +202,7 @@ onMounted(async () => {
 
 <template>
   <section id="views" class="fig lab-bench my-0" aria-label="Guessing distance from one camera">
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a scene"
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model a scene"
       ask-text="Turn on your camera, or open a photo of a room, a hallway or a street."
       :device="status.device" :state="status.error ? 'error' : status.ready ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
@@ -226,6 +226,10 @@ onMounted(async () => {
         </template>
       </div>
     </div>
+    <div v-if="stage.source.value" class="panes items-start">
+      <p class="text-sm text-ink-soft">Tap or drag on the output. Try the floor at your feet, then a wall, then a window.</p>
+      <pre class="well min-h-36 p-4 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap sm:col-start-3" aria-live="polite">{{ pointText }}</pre>
+    </div>
     <p class="rounded-lg border border-line bg-white px-3 py-2 text-sm">
       <strong>Estimates, not measurements.</strong> These distances are guesses from a single camera, and they can be
       wrong, sometimes by a lot. Do not use them to measure anything that matters.
@@ -233,9 +237,9 @@ onMounted(async () => {
   </section>
 
   <section class="fig lab-notes my-0" aria-label="What the depth model guessed">
-    <div class="grid gap-6 @xl:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
-      <div class="grid content-start gap-4">
-        <p aria-live="polite">
+    <div class="grid gap-6">
+      <div class="grid content-start gap-x-10 gap-y-4 @2xl:grid-cols-2">
+        <p class="col-span-full" aria-live="polite">
           <strong class="block text-4xl leading-tight font-bold tracking-[-0.03em] [font-stretch:112%]">
             {{ pickedDepth !== null ? `About ${meters(pickedDepth)}` : scale ? `${meters(1 / scale.hi)} to ${meters(1 / scale.lo)}` : 'No picture yet' }}
           </strong>
@@ -266,10 +270,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div class="grid content-start gap-3">
-        <pre class="well min-h-36 p-4 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap" aria-live="polite">{{ pointText }}</pre>
-        <p class="text-sm text-ink-soft">Tap or drag on the picture. Try the floor at your feet, then a wall, then a window.</p>
-      </div>
     </div>
 
     <div class="grid gap-5 border-t border-line pt-5 @2xl:grid-cols-2">

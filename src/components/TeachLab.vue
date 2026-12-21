@@ -311,7 +311,7 @@ onMounted(async () => {
       <span class="text-sm font-semibold text-ink-soft">Compare by</span>
       <button v-for="[id, label] in BASES" :key="id" type="button" class="btn" :aria-pressed="basis === id" @click="basis = id">{{ label }}</button>
     </div>
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model your things"
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model your things"
       ask-text="Turn on your camera, or open a photo."
       :device="deviceText('image embedder', embedder, loadError, 8)" :state="loadError ? 'error' : embedder ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">

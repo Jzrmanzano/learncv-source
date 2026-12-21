@@ -221,7 +221,7 @@ onMounted(async () => {
 <template>
   <section id="views" class="fig lab-bench my-0" aria-label="Object detection">
     <ModelSwitch v-model="engine" task="detect" :mediapipe="['EfficientDet-Lite0', 7_254_339]" />
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model some objects"
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model some objects"
       ask-text="Turn on your camera, or open a photo of a room, a desk or a street."
       :device="status.device" :state="status.error ? 'error' : status.ready ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">

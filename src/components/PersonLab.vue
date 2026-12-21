@@ -185,7 +185,7 @@ const pct = (n: number) => `${(n * 100).toFixed(n < 0.1 ? 1 : 0)}%`;
 
 const pointText = computed(() => {
   const s = pickedScore.value, p = picked.value;
-  if (s === null || !p) return 'Tap the picture to see one pixel\'s score and what the threshold makes of it.';
+  if (s === null || !p) return 'Tap the output to see one pixel\'s score and what the threshold makes of it.';
   if (Number.isNaN(s)) return `pixel (${p[0]}, ${p[1]})\nno score: outside every\nperson's box\n\ncut away, like background`;
   const who = people.value.findIndex(b => p[0] >= b.x && p[0] < b.x + b.w && p[1] >= b.y && p[1] < b.y + b.h);
   const t = threshold.value, keep = keepAmount(s, t, softness.value), band = bandWidth(t, softness.value);
@@ -230,7 +230,7 @@ onMounted(async () => {
     <div class="flex flex-wrap gap-2" role="group" aria-label="What to show">
       <button v-for="[id, label] in VIEWS" :key="id" type="button" class="btn" :aria-pressed="view === id" @click="view = id">{{ label }}</button>
     </div>
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a person"
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model a person"
       ask-text="Turn on your camera, or open a photo with a person in it."
       :device="status.device" :state="status.error ? 'error' : status.ready ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
@@ -238,10 +238,14 @@ onMounted(async () => {
         :aria-label="tally ? `${pct(share)} of the picture counts as person` : 'Camera or photo view'"
         @pointerdown="pick" @pointermove="e => e.buttons && pick(e)"></canvas>
     </LabStage>
+    <div v-if="stage.source.value" class="panes items-start">
+      <p class="text-sm text-ink-soft">Tap or drag on the output. Try your hair, your fingers and the edge of your shoulder.</p>
+      <pre class="well min-h-36 p-4 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap sm:col-start-3" aria-live="polite">{{ pointText }}</pre>
+    </div>
   </section>
 
   <section class="fig lab-notes my-0" aria-label="What the person segmenter found">
-    <div class="grid gap-6 @xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
+    <div class="grid gap-6">
       <div class="grid content-start gap-4">
         <p aria-live="polite">
           <strong class="block text-4xl leading-tight font-bold tracking-[-0.03em] [font-stretch:112%]">
@@ -276,10 +280,6 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div class="grid content-start gap-3">
-        <pre class="well min-h-36 p-4 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap" aria-live="polite">{{ pointText }}</pre>
-        <p class="text-sm text-ink-soft">Tap or drag on the picture. Try your hair, your fingers and the edge of your shoulder.</p>
-      </div>
     </div>
 
     <div class="grid gap-5 border-t border-line pt-5 @2xl:grid-cols-2">

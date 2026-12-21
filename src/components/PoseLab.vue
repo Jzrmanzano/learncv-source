@@ -352,7 +352,7 @@ onMounted(async () => {
 <template>
   <section id="views" class="fig lab-bench my-0" aria-label="Body pose">
     <ModelSwitch v-model="engine" task="pose" :mediapipe="['BlazePose lite', 5_777_746]" />
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a body"
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model a body"
       ask-text="Turn on your camera and step back until your upper body is in view, or open a photo of a person."
       :device="status.device" :state="status.error ? 'error' : status.ready ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">

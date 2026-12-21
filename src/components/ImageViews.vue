@@ -110,7 +110,7 @@ onUnmounted(() => cancelAnimationFrame(frame));
 </script>
 
 <template>
-  <section id="views" class="fig lab-bench my-0 grid-cols-1 sm:grid-cols-2" aria-label="Pictures">
+  <section id="views" class="fig lab-bench my-0 grid-cols-1 items-center sm:grid-cols-[minmax(0,1fr)_4.75rem_minmax(0,1fr)]" aria-label="Pictures">
     <div class="col-span-full flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <p role="status" class="flex items-center gap-2 text-sm" :class="failed ? 'font-semibold text-bad' : 'text-ink-soft'">
         <i class="size-2 shrink-0 rounded-full" :class="stream || failed ? 'bg-bad' : 'bg-ink-soft/50'"></i>
@@ -122,6 +122,11 @@ onUnmounted(() => cancelAnimationFrame(frame));
       <canvas ref="input" :width="W" :height="H" class="rounded-lg ring-1 ring-line"></canvas>
       <figcaption class="mt-2 text-sm text-ink-soft">Input</figcaption>
     </figure>
+    <!-- The step between them, level with the pictures as in the model labs, where it carries the model's time -->
+    <div class="flex items-center justify-center gap-3 sm:mb-7 sm:flex-col sm:gap-1.5">
+      <div class="pipe-line"></div>
+      <p class="text-xs leading-tight font-semibold text-ink-soft sm:text-center">{{ lesson.name }}</p>
+    </div>
     <figure>
       <canvas id="output" ref="output" :width="W" :height="H" class="cursor-crosshair touch-none rounded-lg ring-2 ring-accent"
         @pointermove="inspect" @pointerdown="inspect"></canvas>

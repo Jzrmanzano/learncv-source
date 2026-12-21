@@ -48,12 +48,40 @@
   .fig { @apply my-10 grid gap-5 rounded-2xl border border-line bg-surface p-4 text-[0.95rem] leading-relaxed sm:p-6; }
   .fig canvas { @apply block h-auto w-full [image-rendering:pixelated]; }
   .fig svg text { font-family: var(--font-sans); }
-  /* A Lab lesson's two halves, which the Lab page's grid places (see Lab.vue). On wide
-     screens the bench, the picture you test on, stays in view beside the notes, the
-     results and what happens behind the scenes, so both can be read at once. */
-  /* Rows keep their full height (auto-rows-max), so a bench taller than the screen scrolls instead of squeezing the picture's row */
-  .lab-bench { @apply self-start auto-rows-max lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto; }
-  .lab-notes { @apply @container lg:col-start-1 lg:row-start-2; }
+  /* A Lab lesson's two halves, stacked under the lesson by the Lab page (see Lab.vue): the
+     bench, the input and output pictures at full width, then the notes, the results and
+     what happens behind the scenes, whose own layouts widen with their container. */
+  .lab-bench { @apply auto-rows-max; }
+  /* Input, pipe, output: the columns of a lab's pictures, which a row under them can reuse
+     to put what belongs to the output, such as a tapped point's readout, under the output */
+  .panes { @apply grid gap-2 sm:grid-cols-[minmax(0,1fr)_4.75rem_minmax(0,1fr)] sm:gap-3; }
+  .lab-notes { @apply @container; }
+  .lab-notes p:not([class*="flex"]) { max-inline-size: 62ch; }
+
+  /* The pipe between a lab's input and output: a dot crosses it each time the model
+     answers, taking as long as that answer took, so a slow model crawls and a fast one
+     darts. It points down while the pictures are stacked, and right once side by side. */
+  .pipe-line { @apply relative h-9 w-px bg-ink-soft/45 sm:h-px sm:w-full; }
+  .pipe-line::after {
+    content: ''; position: absolute; bottom: -1px; left: 50%; translate: -50% 0;
+    border: 5px solid transparent; border-top: 7px solid var(--color-ink-soft); border-bottom: 0;
+  }
+  /* The dot rides at the start edge of a box as long as the line, and the box moves by its
+     own length: a move (translate) the browser runs off the main thread, so the dot keeps
+     going while a model that answers at once (MediaPipe's) holds the page up */
+  .pipe-dot { position: absolute; inset: 0; animation: pipe-down linear forwards; }
+  .pipe-dot::before {
+    content: ''; position: absolute; top: 0; left: 50%; translate: -50% -50%;
+    @apply size-2 rounded-full bg-accent ring-2 ring-surface;
+  }
+  @media (width >= 40rem) {
+    .pipe-line::after { bottom: auto; top: 50%; left: auto; right: -1px; translate: 0 -50%; border: 5px solid transparent; border-left: 7px solid var(--color-ink-soft); border-right: 0; }
+    .pipe-dot { animation-name: pipe-right; }
+    .pipe-dot::before { top: 50%; left: 0; }
+  }
+  @keyframes pipe-down { from { translate: 0 0; } to { translate: 0 100%; opacity: 0; } }
+  @keyframes pipe-right { from { translate: 0 0; } to { translate: 100% 0; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pipe-dot { display: none; } }
   /* The area that holds the picture or diagram, like the plot area of a chart */
   .well { @apply rounded-xl bg-white ring-1 ring-line; }
   .readout { @apply font-mono font-medium tracking-tight tabular-nums; }

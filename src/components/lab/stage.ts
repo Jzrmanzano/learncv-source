@@ -1,5 +1,7 @@
-// The picture the model lessons share: the camera, mirrored, or an opened photo,
-// drawn into a canvas that the model then reads and the lesson draws over.
+// The pictures the model lessons share, side by side as LabStage lays them out:
+// the input, the camera (mirrored) or an opened photo as it comes, every frame;
+// and the output, the frame the model read with the lesson's drawing over it,
+// shown once the model has answered for it. A slow model slows the output only.
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch, type ShallowRef } from 'vue';
 import { INK } from '../models/shared';
 
@@ -13,7 +15,8 @@ export interface StageHooks {
   /**
    * Runs the model on the canvas and keeps the results. A model that answers
    * later (ONNX Runtime's do) returns a promise: the results are drawn once it
-   * settles, over the frame it read, and the camera skips frames meanwhile.
+   * settles, over the frame it read, and the model skips camera frames meanwhile
+   * while the input goes on showing every one.
    */
   detect(canvas: HTMLCanvasElement, still: boolean): void | Promise<void>;
   /** Draws the results over the picture */
@@ -32,7 +35,12 @@ export function useStage(
   const ms = ref(0);
   const source = computed<Source>(() => (stream() ? 'camera' : photo.value ? 'photo' : null));
   const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true });
-  // The camera frame the model reads, kept off screen: the canvas goes on showing
+  /** The input picture, for LabStage to show beside the output: every camera frame, with nothing drawn over it */
+  const input = Object.assign(document.createElement('canvas'), { className: 'size-full object-contain' });
+  input.setAttribute('role', 'img');
+  input.setAttribute('aria-label', 'Input: the picture as it comes, before the model reads it');
+  const inputCtx = input.getContext('2d')!;
+  // The camera frame the model reads, kept off screen: the output goes on showing
   // the last frame and its results until the model has answered for this one
   const reading = document.createElement('canvas');
   const readingCtx = reading.getContext('2d')!;
@@ -44,8 +52,8 @@ export function useStage(
   // Canvas size is set by hand, not by Vue, because resizing a canvas clears it
   // and a Vue update would land after this frame has been drawn.
   function fitTo(w: number, h: number) {
-    const c = canvas.value!, height = Math.round((WIDTH * h) / w);
-    if (c.width !== WIDTH || c.height !== height) [c.width, c.height] = [WIDTH, height];
+    const height = Math.round((WIDTH * h) / w);
+    for (const c of [canvas.value!, input]) if (c.width !== WIDTH || c.height !== height) [c.width, c.height] = [WIDTH, height];
   }
 
   function drawPicture(g = ctx) {
@@ -74,14 +82,15 @@ export function useStage(
 
   function loop() {
     frame = requestAnimationFrame(loop);
-    if (waiting || video.readyState < 2 || video.currentTime === lastTime) return; // busy, or no new frame yet
+    if (video.readyState < 2 || video.currentTime === lastTime) return; // no new frame yet
     lastTime = video.currentTime;
     fitTo(video.videoWidth, video.videoHeight);
-    const c = canvas.value!;
-    if (reading.width !== c.width || reading.height !== c.height) [reading.width, reading.height] = [c.width, c.height];
-    drawPicture(readingCtx);
+    drawPicture(inputCtx); // the input shows every frame, even while the model is busy
+    if (waiting) return;
+    if (reading.width !== input.width || reading.height !== input.height) [reading.width, reading.height] = [input.width, input.height];
+    readingCtx.drawImage(input, 0, 0); // the model reads exactly what the input showed
     const answer = hooks.detect(reading, false);
-    // The frame and its results reach the canvas together, so no frame shows without them
+    // The frame and its results reach the output together, so no frame shows there without them
     const show = () => {
       ctx.drawImage(reading, 0, 0);
       hooks.draw(ctx);
@@ -103,6 +112,7 @@ export function useStage(
     if (!img) return; // the camera took over meanwhile
     // Drawn after the wait, so the model reads the bare photo, not an older overlay
     fitTo(img.width, img.height);
+    drawPicture(inputCtx);
     drawPicture();
     const answer = hooks.detect(canvas.value!, true);
     if (answer) {
@@ -134,7 +144,10 @@ export function useStage(
       lastTime = -1;
       if (stream() === s) loop();
     } else if (photo.value) await showPhoto();
-    else drawPicture();
+    else {
+      drawPicture();
+      drawPicture(inputCtx);
+    }
   }
 
   async function openPhoto(e: Event) {
@@ -157,8 +170,8 @@ export function useStage(
     photo.value = img;
   }
 
-  /** The picture as it is on the canvas now, mirrored if it came from the camera */
-  const snapshot = () => createImageBitmap(canvas.value!);
+  /** The input picture as it is now, mirrored if it came from the camera, with nothing drawn over it */
+  const snapshot = () => createImageBitmap(input);
 
   /** Where the pointer is in canvas pixels, and `k`, screen pixels per canvas pixel */
   function toCanvas(e: PointerEvent) {
@@ -185,7 +198,7 @@ export function useStage(
     photo.value?.close();
   });
 
-  return { source, photoError, ms, timed, openPhoto, showPhoto, redraw, toCanvas, snapshot, keepStill };
+  return { source, photoError, ms, input, timed, openPhoto, showPhoto, redraw, toCanvas, snapshot, keepStill };
 }
 
 /** A label on a solid background, kept inside the canvas */

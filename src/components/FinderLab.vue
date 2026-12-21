@@ -335,7 +335,7 @@ onMounted(() => {
 
 <template>
   <section id="views" class="fig lab-bench my-0" aria-label="Finding what you type">
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a picture"
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model a picture"
       ask-text="Open a photo, or turn on your camera and take a picture. Then type what to look for."
       :device="deviceLine" :state="loadError ? 'error' : finderReady ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">

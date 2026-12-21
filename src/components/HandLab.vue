@@ -159,7 +159,7 @@ onUnmounted(() => clearTimeout(settle));
 
 <template>
   <section id="views" class="fig lab-bench my-0" aria-label="Hand tracking">
-    <LabStage :source="stage.source.value" :banner="banner" ask="Show the model a hand"
+    <LabStage :source="stage.source.value" :input="stage.input" :banner="banner" ask="Show the model a hand"
       ask-text="Turn on your camera, or open a photo with a hand in it."
       :device="deviceText('hand model', tracker, loadError)" :state="loadError ? 'error' : tracker ? 'ready' : 'loading'"
       :ms="stage.ms.value" :photo-error="stage.photoError.value" @photo="stage.openPhoto">
@@ -167,10 +167,22 @@ onUnmounted(() => clearTimeout(settle));
         role="img" :aria-label="hand ? `${hand.label} hand with 21 points; following point ${picked}, ${NAMES[picked]}` : 'Camera or photo view'"
         @pointerdown="pick" @pointermove="e => e.buttons && pick(e)"></canvas>
     </LabStage>
+    <div v-if="stage.source.value" class="panes items-start">
+      <div class="grid content-start gap-2">
+        <label class="grid gap-1.5 text-sm font-semibold">
+          Point to follow
+          <select v-model.number="picked" class="rounded-lg border border-line bg-white px-3 py-2 font-normal">
+            <option v-for="(name, i) in NAMES" :key="i" :value="i">{{ i }} {{ name }}</option>
+          </select>
+        </label>
+        <p class="text-sm text-ink-soft">Or tap a dot on the output.</p>
+      </div>
+      <pre class="well min-h-36 p-4 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap sm:col-start-3">{{ pointText }}</pre>
+    </div>
   </section>
 
   <section class="fig lab-notes my-0" aria-label="What the hand model found">
-    <div class="grid gap-6 @xl:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
+    <div class="grid gap-6">
       <div class="grid content-start gap-4">
         <p aria-live="polite">
           <strong class="block text-4xl leading-tight font-bold tracking-[-0.03em] [font-stretch:112%]">{{ read ? read.gesture : 'No hand yet' }}</strong>
@@ -183,16 +195,6 @@ onUnmounted(() => clearTimeout(settle));
           Thumb tip to index tip: <b class="tabular-nums">{{ two(read.pinchRatio) }}</b> palm lengths. Below 0.25 counts as a pinch.
         </p>
         <p v-else class="text-ink-soft">The finger table fills in when the model finds a hand.</p>
-      </div>
-      <div class="grid content-start gap-3">
-        <label class="grid gap-1.5 text-sm font-semibold">
-          Point to follow
-          <select v-model.number="picked" class="rounded-lg border border-line bg-white px-3 py-2 font-normal">
-            <option v-for="(name, i) in NAMES" :key="i" :value="i">{{ i }} {{ name }}</option>
-          </select>
-        </label>
-        <pre class="well min-h-36 p-4 font-mono text-[0.8rem] leading-relaxed whitespace-pre-wrap">{{ pointText }}</pre>
-        <p class="text-sm text-ink-soft">Or tap a dot on the picture.</p>
       </div>
     </div>
 
