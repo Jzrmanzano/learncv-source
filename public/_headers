@@ -1,10 +1,14 @@
-# Response headers for Cloudflare Pages. Vite copies this file into dist/, and
-# Pages reads it instead of serving it. The page's main security policy is in
-# index.html (see vite.config.ts); these add what a <meta> tag cannot do.
+# Response headers for the site's static files on Cloudflare Workers. Vite copies
+# this file into dist/, and Cloudflare reads it instead of serving it. The page's
+# main security policy is in index.html (see vite.config.ts); these add what a
+# <meta> tag cannot do.
 
 /*
   # Other sites may not show these pages in a frame (protects against clickjacking)
   Content-Security-Policy: frame-ancestors 'none'
+  # A window from another site that opens these pages, or that they open, gets
+  # no handle on them, so it cannot redirect the tab or watch it
+  Cross-Origin-Opener-Policy: same-origin
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   # Only this site may ask for the camera; nothing here needs a microphone or location
