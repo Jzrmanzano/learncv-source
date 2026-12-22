@@ -62,7 +62,7 @@ const PLAN: UnitPlan[] = [
     id: 'depth',
     title: 'Depth',
     summary: 'A distance for every pixel, guessed from one ordinary camera, and why such a guess can be wrong.',
-    steps: ['lab:depth'],
+    steps: ['read:depth', 'lab:depth'],
   },
   {
     id: 'choosing',

@@ -1,4 +1,5 @@
 import type { Component } from 'vue';
+import Depth from './pages/articles/Depth.vue';
 import Detection from './pages/articles/Detection.vue';
 import HandTracking from './pages/articles/HandTracking.vue';
 import MediaPipeOrYolo from './pages/articles/MediaPipeOrYolo.vue';
@@ -57,6 +58,14 @@ export const ARTICLES: Article[] = [
     lede: 'A hand tracker turns a camera frame into 21 points: the wrist plus four joints on each finger. Everything else, such as counting fingers, drawing in the air or a pinch to click, is arithmetic on those points.',
     io: { input: 'Camera frame', output: '21 points per hand, each x, y and z', inside: 'Palm detector, then landmark model' },
     body: HandTracking,
+  },
+  {
+    slug: 'depth',
+    title: 'Depth',
+    summary: 'Why two cameras can measure distance and one has to guess, which clues a single picture gives, and why the scale is the weak part.',
+    lede: 'A depth map gives every pixel one number: how far it is from the camera. Two cameras can measure that by comparing their views. One camera has to guess it from clues, and the clues have a blind spot: the size of the whole scene.',
+    io: { input: 'Image, 512 × 512 × 3', output: 'A distance in meters for every pixel', inside: 'Backbone, then a map of log distances' },
+    body: Depth,
   },
   {
     slug: 'mediapipe-or-yolo26',
