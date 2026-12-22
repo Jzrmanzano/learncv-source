@@ -80,9 +80,12 @@ You need Node.js 20.19 or newer (Vite 8 asks for `^20.19.0 || >=22.12.0`).
 ```sh
 npm install
 npm run dev       # starts at the address it prints, usually http://localhost:5173
-npm run build     # type-checks, then builds the site into dist/
+npm test          # checks the pixel math, depth colors and YOLO26 decoding in Node
+npm run build     # type-checks, runs the tests, then builds the site into dist/
 npm run preview   # serves dist/, to check the build
 ```
+
+A failing test stops `npm run build` before it builds anything, so a change that breaks the arithmetic never reaches the live site: Cloudflare keeps serving the last version that passed.
 
 Browsers only allow the camera on secure pages, and `localhost` counts as one.
 
