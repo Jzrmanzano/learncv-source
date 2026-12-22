@@ -48,6 +48,7 @@ const further: Record<string, [string, string, string]> = {
   Words: ['Thresholds, overlap and duplicates work as in any detector.', 'object-detection', 'Read how object detection works.'],
   People: ['Want to see how a model scores every pixel?', 'segmentation', 'Read how segmentation works.'],
   Cutouts: ['A mask is graded and thresholded like any other.', 'segmentation', 'Read how segmentation works.'],
+  Depth: ['Why does one camera have to guess the scale?', 'depth', 'Read how depth from one picture works.'],
 };
 
 watch(lesson, l => (params.value = startValues(l)));

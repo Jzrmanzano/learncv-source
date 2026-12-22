@@ -18,7 +18,7 @@ A short computer vision course that runs in your browser. It starts with a pictu
 
 ## The course
 
-Twenty-five steps in eight units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
+Twenty-six steps in eight units, taken in order. <kbd>Lab</kbd> steps run on your camera or a sample picture. <kbd>Read</kbd> steps are short readings with figures you can drag and step through. Every step ends with a link to the next one.
 
 | | Step | | What happens |
 | :-- | :-- | :-- | :-- |
@@ -52,7 +52,8 @@ Twenty-five steps in eight units, taken in order. <kbd>Lab</kbd> steps run on yo
 | **Unit 6** | **Body pose**, inside Model families | | *The Find points head on a whole body* |
 | 6.1 | [Tracking a body](https://learncv.jstarmanzano.workers.dev/#/lab/pose) | <kbd>Lab</kbd> | 33 points, the angle at a joint worked out in 3D, and a rep counter with two thresholds; or YOLO26n-pose's 17, in 2D |
 | **Unit 7** | **Depth** | | *A distance for every pixel, from one ordinary camera* |
-| 7.1 | [Guessing distance from one camera](https://learncv.jstarmanzano.workers.dev/#/lab/depth) | <kbd>Lab</kbd> | YOLO26n-depth gives every pixel a distance in meters; tap one, and see why it is only an estimate |
+| 7.1 | [Depth](https://learncv.jstarmanzano.workers.dev/#/models/depth) | <kbd>Read</kbd> | Two cameras measure distance and one has to guess: the clues in a single picture, and why the scale is the weak part |
+| 7.2 | [Guessing distance from one camera](https://learncv.jstarmanzano.workers.dev/#/lab/depth) | <kbd>Lab</kbd> | YOLO26n-depth gives every pixel a distance in meters; tap one, and see why it is only an estimate |
 | **Unit 8** | **Choosing a model** | | *The same four jobs done by two kinds of model* |
 | 8.1 | [MediaPipe or YOLO26](https://learncv.jstarmanzano.workers.dev/#/models/mediapipe-or-yolo26) | <kbd>Read</kbd> | How each pair was trained, what it outputs and how it runs here, with a source for every training fact |
 
@@ -177,7 +178,7 @@ LearnCV is built on other people's open work. The site's own [Credits page](http
 | [OWL-ViT (ViT-B/32)](https://huggingface.co/google/owlvit-base-patch32) | Google Research | Apache 2.0 | 3.3 | **Changed**: one step in 32-bit floats, split in five parts |
 | [MediaPipe Selfie Segmentation](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter) | Google | Apache 2.0 | 4.2 | Unchanged |
 | [MediaPipe MagicTouch v2](https://developers.google.com/edge/mediapipe/solutions/vision/interactive_segmenter) | Google | Apache 2.0 | 4.3 | Unchanged, split in two parts |
-| [YOLO26n, YOLO26n-cls, -seg, -pose and -depth](https://docs.ultralytics.com/models/yolo26/) | Ultralytics | AGPL-3.0 | 2.3, 3.2, 4.2, 6.1, 7.1 | **Changed**: exported from PyTorch to ONNX |
+| [YOLO26n, YOLO26n-cls, -seg, -pose and -depth](https://docs.ultralytics.com/models/yolo26/) | Ultralytics | AGPL-3.0 | 2.3, 3.2, 4.2, 6.1, 7.2 | **Changed**: exported from PyTorch to ONNX |
 | [ASLNow! fingerspelling](https://huggingface.co/datasets/sid220/asl-now-fingerspelling) | Sidney Trzepacz | MIT | 5.3 | **Changed**: reduced to the hand shapes the lesson compares |
 
 [`public/models/NOTICE.txt`](public/models/NOTICE.txt) gives the source, pinned revision and checksum of every file.
