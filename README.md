@@ -80,9 +80,12 @@ You need Node.js 20.19 or newer (Vite 8 asks for `^20.19.0 || >=22.12.0`).
 ```sh
 npm install
 npm run dev       # starts at the address it prints, usually http://localhost:5173
-npm run build     # type-checks, then builds the site into dist/
+npm test          # checks the pixel math, depth colors and YOLO26 decoding in Node
+npm run build     # type-checks, runs the tests, then builds the site into dist/
 npm run preview   # serves dist/, to check the build
 ```
+
+A failing test stops `npm run build` before it builds anything, so a change that breaks the arithmetic never reaches the live site: Cloudflare keeps serving the last version that passed.
 
 Browsers only allow the camera on secure pages, and `localhost` counts as one.
 
@@ -141,6 +144,17 @@ Cloudflare Workers Builds deploys from GitHub, with the settings in `wrangler.js
 | :-- | :-- | :-- |
 | `main` | `npm run build`, then `npx wrangler deploy` | The live site |
 | any other, such as `dev` | `npm run build`, then `npx wrangler preview` | A preview address for that branch |
+
+### Two repositories
+
+The code lives in two GitHub repositories with the same history:
+
+| Repository | What it is for |
+| :-- | :-- |
+| A private one | Cloudflare deploys from it: its `main` is the live site |
+| [learncv-source](https://github.com/Jzrmanzano/learncv-source), public | The source the site's footer and Credits page link to, which the AGPL asks a site to offer its visitors |
+
+The local `origin` remote has both as push addresses (`git remote set-url --add --push origin <address>`, once for each), so one `git push origin dev` updates `dev` in both. Each repository merges `dev` into `main` with its own pull request, so a release takes two merges: one in the private repository, which deploys it, and one in learncv-source, so the published source matches the live site. A local `git push origin main` fails, because the two `main` branches have different merge commits.
 
 Two limits shape the build:
 
