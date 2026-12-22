@@ -284,7 +284,9 @@ Ultralytics' released PyTorch weights, from assets release v8.4.0:
   https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-depth.pt
     SHA-256 befed1b8561d8b2eaa66274b070cdfc9c44853bda6d6d62a04759f9383af74e9
 
-scripts/yolo26-export.py exports each one with the Ultralytics Python package
+These are the checksums GitHub lists for the release. scripts/yolo26-export.py
+refuses any file that does not match them before opening it, since a .pt file
+can run code when opened. It exports each one with the Ultralytics Python package
 (version 8.4.244, also AGPL-3.0), PyTorch 2.14.1 and onnxslim 0.1.100, at a
 fixed input size (224 for the classifier, 512 for the depth model, 640 for the
 others), in ONNX opset 18. The depth model was trained at 768; the script's

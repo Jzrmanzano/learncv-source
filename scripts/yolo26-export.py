@@ -4,10 +4,15 @@
 # Guessing distance from one camera runs on its own.
 #
 # Input: Ultralytics' own weights, from the v8.4.0 release of ultralytics/assets
-# (AGPL-3.0, like the ultralytics package itself). Ultralytics downloads them:
+# (AGPL-3.0, like the ultralytics package itself). Download them into one folder:
 # https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n-cls.pt
 # and the same address for yolo26n.pt, yolo26n-seg.pt, yolo26n-pose.pt and
-# yolo26n-depth.pt.
+# yolo26n-depth.pt. A .pt file is a Python pickle, and opening one runs any code
+# stored in it, so before Ultralytics opens any of them the script checks every
+# file's SHA-256 against the ones GitHub lists for the release (also in
+# public/models/NOTICE.txt). It stops at a missing file instead of letting
+# Ultralytics download one, and it keeps Ultralytics offline and from installing
+# packages with pip while it works.
 #
 # What it does: Ultralytics' own ONNX export, in 32-bit floats, with a fixed
 # input size (224 for the classifier, 512 for depth, 640 for the rest)
@@ -30,22 +35,43 @@
 # from the 32-bit file's. onnxconverter-common converts it; its input and output
 # stay 32-bit, so the page feeds and reads both files the same way.
 #
-# Usage, with ultralytics, onnx, onnxslim, onnxruntime and onnxconverter-common
-# installed, from the project folder:
-#   python scripts/yolo26-export.py <folder for the downloaded .pt files> [output folder]
+# Usage, with exactly ultralytics 8.4.244 (pip install ultralytics==8.4.244), and
+# onnx, onnxslim, onnxruntime and onnxconverter-common installed, from the project folder:
+#   python scripts/yolo26-export.py <folder with the downloaded .pt files> [output folder]
 # The output folder defaults to public/models/yolo26.
 import hashlib
+import os
 import shutil
 import sys
 from pathlib import Path
 
+# Ultralytics reads these once, when it is imported. Offline, it downloads nothing;
+# without auto-install, a missing package stops the export instead of being
+# installed by pip at whatever version is newest that day.
+os.environ['YOLO_OFFLINE'] = '1'
+os.environ['YOLO_AUTOINSTALL'] = '0'
+
 import onnx
 import onnxruntime as ort
+import ultralytics
 from onnx import TensorProto, helper
 from onnxconverter_common import float16
 from ultralytics import YOLO
 
+# The version that made the files NOTICE.txt describes. Ultralytics releases on
+# PyPI have been hijacked before (8.3.41 and 8.3.42 shipped a crypto-miner in
+# December 2024), so change this on purpose, after checking the new release.
+ULTRALYTICS = '8.4.244'
+RELEASE = 'https://github.com/ultralytics/assets/releases/download/v8.4.0'
 MODELS = {'yolo26n-cls': 224, 'yolo26n': 640, 'yolo26n-seg': 640, 'yolo26n-pose': 640, 'yolo26n-depth': 512}
+# The SHA-256 GitHub lists for each file of the v8.4.0 release
+SOURCE_SHA256 = {
+    'yolo26n-cls': '0dd6f8dbc448870ac98a3cbb7156f923f7ce21fed3755d4019169ffffd279e81',
+    'yolo26n': '9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef',
+    'yolo26n-seg': '361fbfabab285c3237700b6bb91d7ecfa602cd945fffda8dbe1242829b71e73f',
+    'yolo26n-pose': 'eb3bb8268828aeaf515cec23a4bfafd793944a86fe9af94ba7823609c14522a9',
+    'yolo26n-depth': 'befed1b8561d8b2eaa66274b070cdfc9c44853bda6d6d62a04759f9383af74e9',
+}
 NMS_FREE = ('yolo26n', 'yolo26n-seg', 'yolo26n-pose')
 # Models that also get a 16-bit copy
 HALF = ('yolo26n-depth',)
@@ -107,8 +133,22 @@ def report(target: Path, pt: Path) -> None:
     print(f'  names: {names[:120]}{"…" if len(names) > 120 else ""}')
 
 
+def check_inputs(work: Path) -> None:
+    """Stops unless the pinned Ultralytics is installed and every .pt file is the released one, before any is opened."""
+    if ultralytics.__version__ != ULTRALYTICS:
+        sys.exit(f'This script needs ultralytics {ULTRALYTICS}, and {ultralytics.__version__} is installed: '
+                 f'pip install ultralytics=={ULTRALYTICS}')
+    for name in MODELS:
+        pt = work / f'{name}.pt'
+        if not pt.is_file():
+            sys.exit(f'{pt} is missing. Download it from {RELEASE}/{name}.pt')
+        if (digest := sha256(pt)) != SOURCE_SHA256[name]:
+            sys.exit(f'{pt} is not the file Ultralytics released: its SHA-256 is {digest}, not '
+                     f'{SOURCE_SHA256[name]}. Opening it could run code stored in it, so nothing was exported.')
+
+
 def main(work: Path, out: Path) -> None:
-    work.mkdir(parents=True, exist_ok=True)
+    check_inputs(work)
     out.mkdir(parents=True, exist_ok=True)
     for name, size in MODELS.items():
         pt = work / f'{name}.pt'
